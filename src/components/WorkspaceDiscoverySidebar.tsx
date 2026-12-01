@@ -165,7 +165,7 @@ const iconButton =
     focus;
 const accent = "text-brand-secondary-highlight dark:text-secondary";
 const card =
-    "min-w-0 overflow-hidden rounded-xl border border-border/35 bg-card dark:border-border/35";
+    "min-w-0 overflow-hidden rounded-xl border border-border/70 bg-card dark:border-border/35";
 
 export default function WorkspaceDiscoverySidebar({
     excludeUserId,

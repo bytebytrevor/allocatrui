@@ -69,7 +69,10 @@ import {
 type CalendarView = "month" | "week";
 type CalendarScope = "all" | "mine" | "work";
 type CalendarEventType =
-    "project-start" | "project-due" | "task" | "plan-block";
+    | "project-start"
+    | "project-due"
+    | "task"
+    | "plan-block";
 type CalendarRelationship = "owner" | "allocat" | "planning";
 type FocusAction = "add" | "remove";
 type CalendarTaskStatus = "pending" | "active" | "complete" | "overdue";
@@ -163,14 +166,14 @@ const calendarIconSurface =
 const primaryActionButton =
     "border border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground hover:bg-brand-secondary-highlight/90 hover:text-primary-foreground dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/90 dark:hover:text-secondary-foreground";
 const secondaryActionButton =
-    "border-border/35 bg-card text-foreground/80 hover:border-border/45 hover:bg-surface-2/50 hover:text-foreground dark:border-border/35 dark:bg-surface-2/40 dark:hover:bg-surface-2/60";
+    "border-border/70 bg-card text-foreground/80 hover:border-border/70 dark:hover:border-border/45 hover:bg-surface-2/50 hover:text-foreground dark:border-border/35 dark:bg-surface-2/40 dark:hover:bg-surface-2/60";
 const ghostActionButton =
     "text-muted-foreground hover:bg-surface-2/60 hover:text-foreground dark:hover:bg-surface-3/40";
-const calendarShell = "border-border/35 bg-card";
-const softPanelSurface = "border-border/35 bg-card";
+const calendarShell = "border-border/70 dark:border-border/35 bg-card";
+const softPanelSurface = "border-border/70 dark:border-border/35 bg-card";
 const insetPanelSurface = "bg-surface-2/45 dark:bg-surface-2/35";
 const formControlSurface =
-    "border border-border/35 bg-surface-2/35 text-foreground outline-none shadow-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-border/45 focus:border-ring/35 focus:bg-card focus:ring-2 focus:ring-ring/10 dark:bg-surface-2/40 dark:focus:bg-surface-2 motion-reduce:transition-none";
+    "border border-border/70 dark:border-border/35 bg-surface-2/35 text-foreground outline-none shadow-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-border/70 dark:hover:border-border/45 focus:border-ring/35 focus:bg-card focus:ring-2 focus:ring-ring/10 dark:bg-surface-2/40 dark:focus:bg-surface-2 motion-reduce:transition-none";
 // Normalize only the shared picker's field wrapper; keep its calendar behavior intact.
 const calendarDateField =
     "m-0 min-w-0 border-0 p-0 [&>div]:!grid [&>div]:!w-full [&>div]:!gap-1.5 [&>div>*]:!my-0 [&_label]:!m-0 [&_label]:!px-0 [&_label]:!text-xs [&_label]:!font-medium [&_label]:!leading-5 [&_label]:!text-foreground/80";
@@ -554,10 +557,7 @@ export default function Calendar() {
             const response = focused
                 ? await api.delete<CalendarFocusTask[]>(
                       `/calendar/focus/${taskId}`,
-                      {
-                          params: { weekStart },
-                          withCredentials: true,
-                      },
+                      { params: { weekStart }, withCredentials: true },
                   )
                 : await api.put<CalendarFocusTask[]>(
                       `/calendar/focus/${taskId}`,
@@ -606,9 +606,7 @@ export default function Calendar() {
                 await api.patch(
                     `/calendar/plan-blocks/${editingBlock.id}`,
                     payload,
-                    {
-                        withCredentials: true,
-                    },
+                    { withCredentials: true },
                 );
             else
                 await api.post("/calendar/plan-blocks", payload, {
@@ -1069,7 +1067,7 @@ function CalendarPlanningBar({
                         transition={{ duration: 0.18 }}
                         className="overflow-hidden"
                     >
-                        <div className="border-t border-border/25 p-3 sm:p-4">
+                        <div className="border-t border-border/70 dark:border-border/25 p-3 sm:p-4">
                             {insights.alerts.length > 0 && (
                                 <div className="mb-3 flex flex-wrap gap-2">
                                     {insights.alerts.map((alert) => (
@@ -1154,7 +1152,7 @@ function WeeklyFocusStrip({
                     {tasks.map((task) => (
                         <div
                             key={task.taskId}
-                            className="flex min-w-0 max-w-full items-center gap-2 rounded-md border border-border/25 bg-card px-2.5 py-2"
+                            className="flex min-w-0 max-w-full items-center gap-2 rounded-md border border-border/70 dark:border-border/25 bg-card px-2.5 py-2"
                         >
                             <button
                                 type="button"
@@ -1381,14 +1379,14 @@ function CalendarScopeControl({
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align="end"
-                className="w-56 rounded-xl border-border/35 bg-popover p-1.5 text-popover-foreground shadow-none"
+                className="w-56 rounded-xl border-border/70 dark:border-border/35 bg-popover p-1.5 text-popover-foreground shadow-none"
             >
                 <DropdownMenuLabel className="px-2.5 py-2">
                     <p className="text-[11px] font-medium text-muted-foreground">
                         Calendar scope
                     </p>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-border/25" />
+                <DropdownMenuSeparator className="bg-border/70 dark:bg-border/25" />
                 <ScopeMenuItem
                     active={value === "all"}
                     icon={Layers3Icon}
@@ -1461,7 +1459,7 @@ function MonthView({
             className={`overflow-x-auto overscroll-x-contain rounded-xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${calendarShell}`}
         >
             <div className="min-w-[760px]">
-                <div className="grid grid-cols-7 border-b border-border/30 bg-surface-2/55 dark:bg-surface-2/40">
+                <div className="grid grid-cols-7 border-b border-border/70 dark:border-border/30 bg-surface-2/55 dark:bg-surface-2/40">
                     {WEEK_DAYS.map((day) => (
                         <div
                             key={day}
@@ -1517,7 +1515,7 @@ function MonthDay({
     const remainingCount = Math.max(0, items.length - visibleItems.length);
     return (
         <div
-            className={`relative min-h-[140px] min-w-0 p-2 transition-colors ${!isLastColumn ? "border-r border-border/30" : ""} ${!isLastRow ? "border-b border-border/30" : ""} ${day.inCurrentMonth ? "bg-card" : "bg-surface-2/45 dark:bg-surface-1/55"}`}
+            className={`relative min-h-[140px] min-w-0 p-2 transition-colors ${!isLastColumn ? "border-r border-border/70 dark:border-border/30" : ""} ${!isLastRow ? "border-b border-border/70 dark:border-border/30" : ""} ${day.inCurrentMonth ? "bg-card" : "bg-surface-2/45 dark:bg-surface-1/55"}`}
         >
             <span
                 className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-medium tabular-nums ${day.isToday ? "bg-brand-secondary-highlight text-primary-foreground dark:bg-secondary dark:text-secondary-foreground" : day.inCurrentMonth ? "text-foreground/80" : "text-muted-foreground/60"}`}
@@ -1580,14 +1578,14 @@ function WeekView({
             className={`overflow-x-auto overscroll-x-contain rounded-xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${calendarShell}`}
         >
             <div style={{ minWidth: minimumWeekWidth }}>
-                <div className="grid grid-cols-[64px_repeat(7,minmax(0,1fr))] border-b border-border/30 bg-surface-2/55 dark:bg-surface-2/40">
+                <div className="grid grid-cols-[64px_repeat(7,minmax(0,1fr))] border-b border-border/70 dark:border-border/30 bg-surface-2/55 dark:bg-surface-2/40">
                     <div />
                     {days.map((date) => {
                         const today = isSameDay(date, new Date());
                         return (
                             <div
                                 key={toDateKey(date)}
-                                className="border-l border-border/30 px-3 py-3 text-center"
+                                className="border-l border-border/70 dark:border-border/30 px-3 py-3 text-center"
                             >
                                 <p className="text-[11px] font-medium text-muted-foreground">
                                     {formatWeekday(date)}
@@ -1601,7 +1599,7 @@ function WeekView({
                         );
                     })}
                 </div>
-                <div className="grid grid-cols-[64px_repeat(7,minmax(0,1fr))] border-b border-border/30">
+                <div className="grid grid-cols-[64px_repeat(7,minmax(0,1fr))] border-b border-border/70 dark:border-border/30">
                     <div className="px-2 py-3 text-right text-[11px] text-muted-foreground">
                         All day
                     </div>
@@ -1614,7 +1612,7 @@ function WeekView({
                         return (
                             <div
                                 key={toDateKey(date)}
-                                className="min-h-20 space-y-1.5 border-l border-border/30 p-1.5"
+                                className="min-h-20 space-y-1.5 border-l border-border/70 dark:border-border/30 p-1.5"
                             >
                                 {dayItems.map((item) => (
                                     <CalendarItemButton
@@ -1641,7 +1639,7 @@ function WeekView({
                         {WEEK_HOURS.map((hour, index) => (
                             <div
                                 key={hour}
-                                className="absolute left-0 right-0 border-t border-border/25"
+                                className="absolute left-0 right-0 border-t border-border/70 dark:border-border/25"
                                 style={{ top: index * HOUR_HEIGHT }}
                             >
                                 <span className="absolute -top-2 right-2 bg-card px-1 text-[11px] text-muted-foreground">
@@ -1753,13 +1751,13 @@ function WeekDayColumn({
     const positionedItems = positionWeekItems(items, height);
     return (
         <div
-            className="relative border-l border-border/30 bg-card"
+            className="relative border-l border-border/70 dark:border-border/30 bg-card"
             style={{ height }}
         >
             {WEEK_HOURS.map((hour, index) => (
                 <div
                     key={hour}
-                    className="absolute left-0 right-0 border-t border-border/25"
+                    className="absolute left-0 right-0 border-t border-border/70 dark:border-border/25"
                     style={{ top: index * HOUR_HEIGHT }}
                 />
             ))}
@@ -1884,7 +1882,7 @@ function getCalendarItemAppearance(
     if (item.type === "plan-block")
         return {
             surface:
-                "border-border/25 bg-surface-2/60 text-foreground/80 hover:border-border/35 hover:bg-surface-2/80 dark:bg-surface-2/55 dark:hover:bg-surface-2/75",
+                "border-border/70 dark:border-border/25 bg-surface-2/60 text-foreground/80 hover:border-border/70 dark:hover:border-border/35 hover:bg-surface-2/80 dark:bg-surface-2/55 dark:hover:bg-surface-2/75",
             meta: "text-muted-foreground",
         };
     if (item.type === "task") {
@@ -1927,7 +1925,7 @@ function getCalendarItemAppearance(
         };
     return {
         surface:
-            "border-border/25 bg-surface-2/55 text-foreground/80 hover:border-border/35 hover:bg-surface-2/75 dark:bg-surface-2/50 dark:hover:bg-surface-2/70",
+            "border-border/70 dark:border-border/25 bg-surface-2/55 text-foreground/80 hover:border-border/70 dark:hover:border-border/35 hover:bg-surface-2/75 dark:bg-surface-2/50 dark:hover:bg-surface-2/70",
         meta: "text-muted-foreground",
     };
 }
@@ -2038,7 +2036,7 @@ function CalendarDetailPanel({
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: 32, opacity: 0 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
-                className="fixed inset-y-0 right-0 z-[80] w-full max-w-md overflow-y-auto overscroll-contain border-l border-border/35 bg-card p-5 [scrollbar-width:none] sm:p-6 [&::-webkit-scrollbar]:hidden"
+                className="fixed inset-y-0 right-0 z-[80] w-full max-w-md overflow-y-auto overscroll-contain border-l border-border/70 dark:border-border/35 bg-card p-5 [scrollbar-width:none] sm:p-6 [&::-webkit-scrollbar]:hidden"
             >
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
@@ -2075,7 +2073,7 @@ function CalendarDetailPanel({
                 {isCancelledCalendarTask(item) && (
                     <p
                         role="status"
-                        className="mt-5 flex items-start gap-2 rounded-lg border border-border/25 bg-surface-2/40 px-3 py-3 text-xs leading-6 text-muted-foreground"
+                        className="mt-5 flex items-start gap-2 rounded-lg border border-border/70 dark:border-border/25 bg-surface-2/40 px-3 py-3 text-xs leading-6 text-muted-foreground"
                     >
                         <BanIcon
                             size={14}
@@ -2123,7 +2121,7 @@ function CalendarDetailPanel({
                         </div>
                     )}
                 </div>
-                <div className="mt-8 space-y-2 border-t border-border/25 pt-5">
+                <div className="mt-8 space-y-2 border-t border-border/70 dark:border-border/25 pt-5">
                     {onToggleFocus && (
                         <Button
                             type="button"
@@ -2316,7 +2314,7 @@ function PlanningBlockEditor({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 14, scale: 0.99 }}
                 transition={{ duration: 0.18 }}
-                className="fixed left-1/2 top-1/2 z-[100] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-border/35 bg-card p-5 text-card-foreground shadow-none [scrollbar-width:none] sm:p-6 [&::-webkit-scrollbar]:hidden"
+                className="fixed left-1/2 top-1/2 z-[100] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-border/70 dark:border-border/35 bg-card p-5 text-card-foreground shadow-none [scrollbar-width:none] sm:p-6 [&::-webkit-scrollbar]:hidden"
             >
                 <div className="flex items-start justify-between gap-4">
                     <div>
@@ -2423,7 +2421,7 @@ function PlanningBlockEditor({
                             {formError}
                         </p>
                     )}
-                    <div className="flex justify-end gap-2 border-t border-border/25 pt-4">
+                    <div className="flex justify-end gap-2 border-t border-border/70 dark:border-border/25 pt-4">
                         <Button
                             type="button"
                             variant="ghost"
@@ -2472,7 +2470,7 @@ function CalendarTimeSelector({
             id={id}
             role="group"
             aria-labelledby={labelledBy}
-            className={`flex h-10 min-w-0 items-center gap-0.5 rounded-lg border border-border/35 bg-surface-2/35 px-2 text-sm text-foreground dark:bg-surface-2/40 ${disabled ? "opacity-60" : ""}`}
+            className={`flex h-10 min-w-0 items-center gap-0.5 rounded-lg border border-border/70 dark:border-border/35 bg-surface-2/35 px-2 text-sm text-foreground dark:bg-surface-2/40 ${disabled ? "opacity-60" : ""}`}
         >
             <Clock3Icon
                 size={13}
@@ -2517,7 +2515,7 @@ function CalendarTimeSelector({
                             align="start"
                             sideOffset={6}
                             collisionPadding={12}
-                            className={`!z-[110] max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border/35 bg-popover p-1 text-popover-foreground shadow-none w-36`}
+                            className={`!z-[110] max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border/70 dark:border-border/35 bg-popover p-1 text-popover-foreground shadow-none w-36`}
                         >
                             <DropdownMenuLabel className="px-2.5 py-2 text-[11px] font-medium text-muted-foreground">
                                 {part}
@@ -2667,7 +2665,7 @@ function TaskDueTimeEditor({
                 <DialogOverlay className="fixed inset-0 z-[90] bg-foreground/25 backdrop-blur-[1px] dark:bg-background/60" />
                 <DialogPrimitiveContent
                     data-calendar-editor="task-time"
-                    className="fixed left-1/2 top-1/2 z-[100] grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-xl border border-border/35 bg-card p-6 text-card-foreground shadow-none outline-none"
+                    className="fixed left-1/2 top-1/2 z-[100] grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-xl border border-border/70 dark:border-border/35 bg-card p-6 text-card-foreground shadow-none outline-none"
                 >
                     <DialogHeader className="pr-7 text-left">
                         <DialogTitle className="text-xl font-medium tracking-[-0.025em]">
@@ -2731,7 +2729,7 @@ function TaskDueTimeEditor({
                                 {formError}
                             </p>
                         )}
-                        <DialogFooter className="border-t border-border/25 pt-4">
+                        <DialogFooter className="border-t border-border/70 dark:border-border/25 pt-4">
                             <Button
                                 type="button"
                                 variant="ghost"

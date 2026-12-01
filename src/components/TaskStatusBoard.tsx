@@ -52,9 +52,9 @@ export default function TaskStatusBoard({
         <section
             ref={setNodeRef}
             aria-label={`${title}: ${tasks.length} tasks`}
-            className={`flex min-w-0 flex-col overflow-hidden rounded-xl border transition-[background-color,border-color] duration-150 motion-reduce:transition-none ${isOver && canManageTasks ? "border-brand-secondary-highlight/35 bg-surface-3/70 dark:border-secondary/30 dark:bg-surface-2/55" : "border-border/45 bg-surface-2 dark:border-border/35 dark:bg-surface-2/35"} ${className}`}
+            className={`flex min-w-0 flex-col overflow-hidden rounded-xl border transition-[background-color,border-color] duration-150 motion-reduce:transition-none ${isOver && canManageTasks ? "border-brand-secondary-highlight/35 bg-surface-3/70 dark:border-secondary/30 dark:bg-surface-2/55" : "border-border/60 bg-surface-2 dark:border-border/35 dark:bg-surface-2/35"} ${className}`}
         >
-            <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/25 px-4">
+            <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/40 dark:border-border/25 px-4">
                 <div className="flex min-w-0 items-center gap-2">
                     <Icon
                         size={16}

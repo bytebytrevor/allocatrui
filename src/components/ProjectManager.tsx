@@ -59,8 +59,8 @@ import {
     WORKFLOW_STATUSES,
     type WorkflowStatus,
 } from "./workspace-utils";
-// Keep Manager controls aligned with the softer workspace surfaces.
-const secondaryAction = `${workspaceSecondaryAction} !border-border/35`;
+// Keep light controls softly outlined while retaining the existing dark shade.
+const secondaryAction = `${workspaceSecondaryAction} !border-border/60 dark:!border-border/35`;
 type ProjectPermissions = {
     isOwner: boolean;
     isAcceptedAllocat: boolean;
@@ -233,9 +233,7 @@ export default function ProjectManager() {
                     }),
                     api.get<ProjectPermissions>(
                         `/projects/${projectId}/permissions`,
-                        {
-                            withCredentials: true,
-                        },
+                        { withCredentials: true },
                     ),
                 ]);
             if (
@@ -549,7 +547,7 @@ export default function ProjectManager() {
                         )}
                     </div>
                 </div>
-                <div className="mt-6 grid gap-0 overflow-hidden rounded-xl border border-border/35 bg-card sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,0.65fr))]">
+                <div className="mt-6 grid gap-0 overflow-hidden rounded-xl border border-border/60 dark:border-border/35 bg-card sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,0.65fr))]">
                     <div className="min-w-0 px-4 py-4 sm:px-5">
                         <div className="flex items-center justify-between gap-4">
                             <span className="text-[11px] font-medium text-muted-foreground">
@@ -634,7 +632,7 @@ export default function ProjectManager() {
                                 }
                                 aria-label="Search tasks"
                                 placeholder="Search tasks"
-                                className="h-10 w-full rounded-lg border border-border/35 bg-card pl-9 pr-8 text-base outline-none transition-colors focus-visible:border-ring/35 focus-visible:ring-2 focus-visible:ring-ring/10 sm:text-xs motion-reduce:transition-none"
+                                className="h-10 w-full rounded-lg border border-border/60 dark:border-border/35 bg-card pl-9 pr-8 text-base outline-none transition-colors focus-visible:border-ring/35 focus-visible:ring-2 focus-visible:ring-ring/10 sm:text-xs motion-reduce:transition-none"
                             />
                             {search && (
                                 <button
@@ -651,7 +649,7 @@ export default function ProjectManager() {
                             type="button"
                             aria-pressed={overdueOnly}
                             onClick={() => setOverdueOnly((value) => !value)}
-                            className={`${secondaryAction} ${overdueOnly ? "!border-border/35 bg-surface-2/50 text-brand-secondary-highlight dark:bg-card dark:text-secondary" : ""}`}
+                            className={`${secondaryAction} ${overdueOnly ? "!border-border/60 dark:!border-border/35 bg-surface-2/50 text-brand-secondary-highlight dark:bg-card dark:text-secondary" : ""}`}
                         >
                             <SlidersHorizontalIcon
                                 size={13}
@@ -859,7 +857,7 @@ export default function ProjectManager() {
                 />
             )}
             <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-                <DialogContent className="max-h-[85dvh] overflow-y-auto overscroll-contain rounded-xl border-border/35 bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-card-foreground shadow-none sm:max-w-lg">
+                <DialogContent className="max-h-[85dvh] overflow-y-auto overscroll-contain rounded-xl border-border/60 dark:border-border/35 bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-card-foreground shadow-none sm:max-w-lg">
                     <DialogHeader className="text-left">
                         <DialogTitle className="break-words text-xl font-medium">
                             {project.title}
@@ -868,7 +866,7 @@ export default function ProjectManager() {
                             Project details and current delivery status.
                         </DialogDescription>
                     </DialogHeader>
-                    <dl className="mt-2 divide-y divide-border/35">
+                    <dl className="mt-2 divide-y divide-border/35 dark:divide-border/35">
                         {[
                             ["Project code", project.projectCode || "Not set"],
                             ["Status", formatStatus(project.status)],
@@ -916,7 +914,7 @@ function SummaryItem({
     attention?: boolean;
 }) {
     return (
-        <div className="min-w-0 border-t border-border/25 px-4 py-4 sm:px-5 xl:border-t-0">
+        <div className="min-w-0 border-t border-border/35 dark:border-border/25 px-4 py-4 sm:px-5 xl:border-t-0">
             <p className="text-[11px] text-muted-foreground">{label}</p>
             <p
                 className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${attention ? "text-status-overdue-foreground" : "text-foreground"}`}

@@ -98,7 +98,7 @@ export default function TaskCard({
             <article
                 aria-labelledby={titleId}
                 onClick={isOverlay ? undefined : handleCardClick}
-                className={`group relative min-w-0 rounded-xl border bg-card px-4 py-4 transition-[border-color,box-shadow,opacity] duration-200 motion-reduce:transition-none ${isOverlay ? "h-full border-border/45 shadow-[0_12px_28px_-18px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)]" : "border-border/35 hover:border-brand-secondary-highlight/25 hover:shadow-[0_10px_28px_-20px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)] focus-within:border-ring/35 dark:hover:border-secondary/25"}`}
+                className={`group relative min-w-0 rounded-xl border bg-card px-4 py-4 transition-[border-color,box-shadow,opacity] duration-200 motion-reduce:transition-none ${isOverlay ? "h-full border-border/70 dark:border-border/45 shadow-[0_12px_28px_-18px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)]" : "border-border/70 dark:border-border/35 hover:border-brand-secondary-highlight/25 hover:shadow-[0_10px_28px_-20px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)] focus-within:border-ring/35 dark:hover:border-secondary/25"}`}
             >
                 <span
                     aria-hidden="true"
@@ -164,7 +164,7 @@ export default function TaskCard({
                                         align="end"
                                         sideOffset={6}
                                         collisionPadding={12}
-                                        className={`${menuSurface} !border-border/35 w-48`}
+                                        className={`${menuSurface} !border-border/70 dark:!border-border/35 w-48`}
                                     >
                                         <DropdownMenuItem
                                             className={menuItem}
@@ -179,7 +179,7 @@ export default function TaskCard({
                                             View task
                                         </DropdownMenuItem>
                                         {hasManagementActions && (
-                                            <DropdownMenuSeparator className="bg-border/30" />
+                                            <DropdownMenuSeparator className="bg-border/40 dark:bg-border/30" />
                                         )}
                                         {canManageTasks && onEditTask && (
                                             <DropdownMenuItem
@@ -232,7 +232,7 @@ export default function TaskCard({
                                         )}
                                         {canManageTasks && onDeleteTask && (
                                             <>
-                                                <DropdownMenuSeparator className="bg-border/30" />
+                                                <DropdownMenuSeparator className="bg-border/40 dark:bg-border/30" />
                                                 <DropdownMenuItem
                                                     className="min-h-9 rounded-lg px-3 py-2 text-xs font-medium text-status-overdue-foreground focus:bg-destructive/[0.06] focus:text-status-overdue-foreground"
                                                     onSelect={() =>
@@ -263,7 +263,7 @@ export default function TaskCard({
                         <TaskPriority priority={priority} />
                     </div>
                 )}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border/25 pt-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border/40 dark:border-border/25 pt-3">
                     <span
                         className={`inline-flex min-w-0 items-center gap-1.5 text-[11px] ${overdue ? "text-status-overdue-foreground" : "text-muted-foreground"}`}
                     >
@@ -287,7 +287,7 @@ export default function TaskCard({
                     >
                         <Avatar
                             aria-hidden="true"
-                            className="h-6 w-6 shrink-0 border border-border/25"
+                            className="h-6 w-6 shrink-0 border border-border/40 dark:border-border/25"
                         >
                             <AvatarImage
                                 src={assigneeAvatarUrl}

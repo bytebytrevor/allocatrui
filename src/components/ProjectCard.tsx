@@ -121,7 +121,7 @@ type ProjectRatingsResponse =
           ratings?: ProjectRatingRecord[] | null;
       };
 const projectCardSurface =
-    "border-border/35 bg-card transition-[border-color,box-shadow] duration-200 hover:border-brand-secondary-highlight/25 hover:shadow-[0_10px_28px_-20px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)] focus-within:border-ring/40 dark:border-border/35 dark:hover:border-secondary/25 motion-reduce:transition-none";
+    "border-border/70 bg-card transition-[border-color,box-shadow] duration-200 hover:border-brand-secondary-highlight/25 hover:shadow-[0_10px_28px_-20px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)] focus-within:border-ring/40 dark:border-border/35 dark:hover:border-secondary/25 motion-reduce:transition-none";
 const projectIconSurface =
     "bg-surface-3/65 text-foreground/55 ring-1 ring-inset ring-border/35 dark:bg-surface-2/80 dark:text-brand-secondary-highlight dark:ring-border";
 const primaryActionButton =
@@ -380,7 +380,6 @@ export function GridView({ project, onProjectUpdated }: ViewProps) {
     const [currentProject, setCurrentProject] = useSyncedProject(project);
     const progress = clampProgress(currentProject.progress);
     const category = getProjectCategoryContext(currentProject);
-    const status = getStatusAppearance(currentProject.status);
     function handleProjectUpdated(updatedProject: Project) {
         setCurrentProject(updatedProject);
         onProjectUpdated?.(updatedProject);
@@ -388,91 +387,76 @@ export function GridView({ project, onProjectUpdated }: ViewProps) {
     return (
         <motion.article
             layout="position"
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{
-                opacity: { duration: 0.18, ease: "easeOut" },
-                y: { duration: 0.2, ease: "easeOut" },
-                layout: {
-                    type: "spring",
-                    stiffness: 420,
-                    damping: 34,
-                    mass: 0.8,
-                },
-            }}
-            className={[
-                "group relative flex min-h-[270px] min-w-0 flex-col overflow-hidden rounded-xl border p-5",
-                projectCardSurface,
-                "sm:min-h-[278px]",
-            ].join(" ")}
+            transition={{ duration: 0.18 }}
+            className={
+                "group relative flex h-full min-h-[172px] min-w-0 flex-col overflow-hidden rounded-xl border p-4 sm:p-5 " +
+                projectCardSurface
+            }
         >
-            <span
-                role="img"
-                aria-label={status.label}
-                title={status.label}
-                className={[
-                    "absolute left-5 top-0 h-[2px] w-10 rounded-full",
-                    status.rail,
-                ].join(" ")}
-            />
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
                 <span
-                    className={[
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                        projectIconSurface,
-                    ].join(" ")}
                     role="img"
                     aria-label={category.label}
                     title={category.label}
+                    className={
+                        "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg " +
+                        projectIconSurface
+                    }
                 >
-                    {getProjectIcon(category.iconCategory, 15)}
+                    {getProjectIcon(category.iconCategory, 18)}
                 </span>
-                <div className="flex shrink-0 items-center gap-0.5">
-                    <div className="transition-opacity duration-150 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                        <ProjectMenu
-                            project={currentProject}
-                            onProjectUpdated={handleProjectUpdated}
-                            header
-                        />
-                    </div>
+                <div className="min-w-0 flex-1">
+                    <MotionLink
+                        to={`/projects/${currentProject.id}`}
+                        className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                        whileTap={{ scale: 0.995 }}
+                    >
+                        <h3 className="line-clamp-2 break-words text-sm font-medium leading-6 tracking-[-0.015em] text-foreground/90 [overflow-wrap:anywhere]">
+                            {currentProject.title}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 break-words text-xs leading-6 text-muted-foreground [overflow-wrap:anywhere]">
+                            {currentProject.description ||
+                                "No project description was provided."}
+                        </p>
+                    </MotionLink>
+                    <ProjectCompletionNotice project={currentProject} compact />
+                </div>
+                <div className="-mr-1 shrink-0 opacity-100 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none">
+                    <ProjectMenu
+                        project={currentProject}
+                        onProjectUpdated={handleProjectUpdated}
+                        header
+                    />
                 </div>
             </div>
-            <div className="mt-6 min-w-0">
-                <MotionLink
-                    to={`/projects/${currentProject.id}`}
-                    className="block min-w-0"
-                    whileTap={{ scale: 0.995 }}
-                >
-                    <h3 className="line-clamp-2 break-words text-sm font-medium leading-[1.35] tracking-[-0.015em] text-foreground/85 transition-colors duration-150 group-hover:text-foreground sm:text-base">
-                        {currentProject.title}
-                    </h3>
-                </MotionLink>
-                <p className="mt-2 min-h-10 line-clamp-2 text-[11px] leading-5 text-muted-foreground/90">
-                    {currentProject.description ||
-                        "No project description was provided."}
-                </p>
-                <ProjectCompletionNotice project={currentProject} compact />
-            </div>
-            <div className="mt-auto flex items-center justify-between gap-4 pt-4">
-                <div className="flex min-w-0 items-center gap-3">
-                    <span className="shrink-0 text-xs font-medium tabular-nums text-foreground/75">
+            <div className="mt-auto flex min-w-0 items-center justify-between gap-3 pt-4">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-5 text-muted-foreground">
+                    <span className="shrink-0 font-medium tabular-nums text-foreground/75">
                         {progress}%
                     </span>
-                    <span className="h-0.5 w-0.5 shrink-0 rounded-full bg-muted-foreground/30" />
-                    <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground/75">
-                        <CalendarDaysIcon size={10} className="shrink-0" />
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                        <CalendarDaysIcon
+                            size={11}
+                            aria-hidden="true"
+                            className="shrink-0"
+                        />
                         <span className="truncate">
                             {formatDate(currentProject.createdAt)}
                         </span>
                     </span>
                 </div>
-                <Link
-                    to={`/projects/${currentProject.id}`}
-                    aria-label={`Open ${currentProject.title}`}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[background-color,color,transform] duration-150 hover:translate-x-0.5 hover:bg-surface-3/60 hover:text-foreground/85 dark:hover:bg-surface-3/70 dark:hover:text-secondary"
-                >
-                    <ArrowRightIcon size={12} />
-                </Link>
+                <div className="flex shrink-0 items-center gap-2">
+                    <ProjectStatusDot status={currentProject.status} />
+                    <Link
+                        to={`/projects/${currentProject.id}`}
+                        aria-label={`Open ${currentProject.title}`}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-3/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3/70 dark:hover:text-secondary motion-reduce:transition-none"
+                    >
+                        <ArrowRightIcon size={13} aria-hidden="true" />
+                    </Link>
+                </div>
             </div>
         </motion.article>
     );
@@ -517,7 +501,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                 <div className="min-w-0">
                     <MotionLink
                         to={`/projects/${currentProject.id}`}
-                        className="block min-w-0"
+                        className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                         whileTap={{ scale: 0.99 }}
                     >
                         <h3 className="truncate text-sm font-medium tracking-[-0.015em] text-foreground/85 transition-colors group-hover:text-foreground">
@@ -540,9 +524,9 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                     <Link
                         to={`/projects/${currentProject.id}`}
                         aria-label={`Open ${currentProject.title}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3/60 hover:text-foreground/85 dark:hover:bg-surface-3/70 dark:hover:text-secondary"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3/60 hover:text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3/70 dark:hover:text-secondary motion-reduce:transition-none"
                     >
-                        <ArrowRightIcon size={11} />
+                        <ArrowRightIcon size={11} aria-hidden="true" />
                     </Link>
                     <ProjectMenu
                         project={currentProject}
@@ -567,7 +551,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                     <div className="min-w-0">
                         <MotionLink
                             to={`/projects/${currentProject.id}`}
-                            className="block min-w-0"
+                            className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                             whileTap={{ scale: 0.99 }}
                         >
                             <h3 className="truncate text-sm font-medium tracking-[-0.015em] text-foreground/85 transition-colors group-hover:text-foreground">
@@ -598,7 +582,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                         Created
                     </p>
                     <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                        <CalendarDaysIcon size={10} />
+                        <CalendarDaysIcon size={10} aria-hidden="true" />
                         {formatDate(currentProject.createdAt)}
                     </p>
                 </div>
@@ -607,9 +591,9 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                     <Link
                         to={`/projects/${currentProject.id}`}
                         aria-label={`Open ${currentProject.title}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3/60 hover:text-foreground/85 dark:hover:bg-surface-3/70 dark:hover:text-secondary"
+                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3/60 hover:text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3/70 dark:hover:text-secondary motion-reduce:transition-none"
                     >
-                        <ArrowRightIcon size={12} />
+                        <ArrowRightIcon size={12} aria-hidden="true" />
                     </Link>
                     <ProjectMenu
                         project={currentProject}
@@ -643,7 +627,7 @@ function ProjectCompletionNotice({
         >
             <span className="relative flex h-1.5 w-1.5 shrink-0">
                 {!isClientWork && (
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-status-pending opacity-20" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-status-pending opacity-20 motion-reduce:hidden" />
                 )}
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-status-pending" />
             </span>
@@ -1032,7 +1016,7 @@ function RequestCompletionDialog({
                         <div className="flex min-h-24 items-center gap-3 text-sm text-muted-foreground">
                             <LoaderCircleIcon
                                 size={16}
-                                className="animate-spin"
+                                className="animate-spin motion-reduce:animate-none"
                             />
                             Checking project tasks
                         </div>
@@ -1148,7 +1132,7 @@ function RequestCompletionDialog({
                         {submitting ? (
                             <LoaderCircleIcon
                                 size={14}
-                                className="animate-spin"
+                                className="animate-spin motion-reduce:animate-none"
                             />
                         ) : (
                             <CircleCheckBigIcon size={14} />
@@ -1350,7 +1334,7 @@ function ReviewCompletionDialog({
                             <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
                                 <LoaderCircleIcon
                                     size={15}
-                                    className="animate-spin"
+                                    className="animate-spin motion-reduce:animate-none"
                                 />
                                 Loading project team
                             </div>
@@ -1502,7 +1486,7 @@ function ReviewCompletionDialog({
                         {acting === "reject" && (
                             <LoaderCircleIcon
                                 size={14}
-                                className="animate-spin"
+                                className="animate-spin motion-reduce:animate-none"
                             />
                         )}
                         Needs more work
@@ -1519,7 +1503,7 @@ function ReviewCompletionDialog({
                         {acting === "confirm" ? (
                             <LoaderCircleIcon
                                 size={14}
-                                className="animate-spin"
+                                className="animate-spin motion-reduce:animate-none"
                             />
                         ) : (
                             <CircleCheckBigIcon size={14} />
@@ -1724,7 +1708,7 @@ function ManageRatingsDialog({
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <LoaderCircleIcon
                                     size={16}
-                                    className="animate-spin"
+                                    className="animate-spin motion-reduce:animate-none"
                                 />
                                 Loading ratings
                             </div>
@@ -1917,7 +1901,7 @@ function ManageRatingsDialog({
                         {saving ? (
                             <LoaderCircleIcon
                                 size={14}
-                                className="animate-spin"
+                                className="animate-spin motion-reduce:animate-none"
                             />
                         ) : (
                             <StarIcon size={14} />
@@ -2297,7 +2281,7 @@ function EditProjectDialog({
                             {saving && (
                                 <LoaderCircleIcon
                                     size={14}
-                                    className="animate-spin"
+                                    className="animate-spin motion-reduce:animate-none"
                                 />
                             )}
                             {saving ? "Saving" : "Save changes"}
@@ -2389,7 +2373,7 @@ function EditSkillsPicker({
                 {loading && (
                     <LoaderCircleIcon
                         size={14}
-                        className="animate-spin text-muted-foreground"
+                        className="animate-spin text-muted-foreground motion-reduce:animate-none"
                     />
                 )}
             </div>

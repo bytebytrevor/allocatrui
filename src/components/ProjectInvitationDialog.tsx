@@ -1,16 +1,12 @@
-import {
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-    type CSSProperties,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isAxiosError } from "axios";
 import {
     AlertCircleIcon,
     CheckCircle2Icon,
     CheckIcon,
     CopyIcon,
+    CircleDollarSignIcon,
+    CalendarDaysIcon,
     EyeIcon,
     FilmIcon,
     ImageIcon,
@@ -22,6 +18,7 @@ import {
 } from "lucide-react";
 import api from "@/api/axios";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     Dialog,
     DialogContent,
@@ -56,6 +53,7 @@ type InvitationPreview = {
     invitedAt: string | null;
     client: {
         fullName: string | null;
+        avatarUrl?: string | null;
         city: string | null;
         country: string | null;
         countryCode: string | null;
@@ -75,16 +73,16 @@ type Props = {
     onDecline: () => Promise<void>;
 };
 const primaryActionButton = [
-    "border border-brand-secondary-highlight/20 bg-brand-secondary-highlight text-primary-foreground",
+    "border border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground",
     "hover:bg-brand-secondary-highlight/90 hover:text-primary-foreground",
-    "dark:border-secondary/20 dark:bg-secondary dark:text-secondary-foreground",
+    "dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground",
     "dark:hover:bg-secondary/90 dark:hover:text-secondary-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
 ].join(" ");
 const secondaryActionButton = [
-    "border-border/70 bg-card text-foreground/85",
+    "border-border/35 bg-card text-foreground/85",
     "hover:bg-card hover:text-foreground/85 hover:opacity-75",
-    "dark:border-border dark:bg-card dark:text-foreground/85",
+    "dark:border-border/35 dark:bg-card dark:text-foreground/85",
     "dark:hover:bg-card dark:hover:text-foreground/85",
     "transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
 ].join(" ");
@@ -126,10 +124,9 @@ export default function ProjectInvitationDialog({
                     // The invitation endpoint currently returns skill IDs/names only.
                     // Resolve categories from the catalogue without opening the project workspace.
                     api
-                        .get<InvitationSkill[]>("/skills", {
-                            withCredentials: true,
-                            signal: controller.signal,
-                        })
+                        .get<
+                            InvitationSkill[]
+                        >("/skills", { withCredentials: true, signal: controller.signal })
                         .catch(() => null),
                 ]);
                 if (cancelled) return;
@@ -209,37 +206,40 @@ export default function ProjectInvitationDialog({
                 onPointerDownOutside={(event) => {
                     if (responding) event.preventDefault();
                 }}
-                style={
-                    {
-                        "--invitation-warm-ink":
-                            "color-mix(in srgb, var(--brand-amber) 48%, var(--foreground))",
-                    } as CSSProperties
-                }
-                className="flex max-h-[92dvh] w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-2xl border-border/65 bg-card p-0 text-card-foreground shadow-[0_24px_80px_-24px_rgba(0,0,0,0.28)] sm:max-w-[720px] dark:border-border"
+                className="flex max-h-[92dvh] w-[calc(100vw-24px)] flex-col gap-0 overflow-hidden rounded-xl border-border/35 bg-card p-0 text-card-foreground shadow-none sm:max-w-[760px] dark:border-border/35"
             >
-                <DialogHeader className="shrink-0 border-b border-border/50 bg-surface-2/25 px-5 pb-5 pt-6 text-left sm:px-8 sm:pb-6 sm:pt-7">
-                    <p className="mb-4 flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-[color:var(--invitation-warm-ink)]">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-amber/10 text-[color:var(--invitation-warm-ink)]">
+                <DialogHeader className="shrink-0 border-b border-border/25 px-5 py-5 text-left sm:px-7 sm:py-6">
+                    <div className="pr-8">
+                        <p className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-status-pending-foreground">
                             <SendIcon
-                                size={14}
+                                size={12}
                                 strokeWidth={1.7}
                                 aria-hidden="true"
                             />
-                        </span>
-                        Project invitation
-                    </p>
-                    <DialogTitle className="break-words pr-7 text-xl font-semibold leading-snug tracking-[-0.03em] sm:text-[23px] [overflow-wrap:anywhere]">
-                        {details?.title ?? project.title}
-                    </DialogTitle>
-                    <DialogDescription className="mt-2 text-xs leading-6 text-muted-foreground">
-                        Review the scope, timeline and requirements before
-                        joining.
-                    </DialogDescription>
+                            Project invitation
+                        </p>
+                        <DialogTitle className="break-words text-xl font-medium leading-7 tracking-[-0.025em] sm:text-2xl [overflow-wrap:anywhere]">
+                            {details?.title ?? project.title}
+                        </DialogTitle>
+                        <DialogDescription className="mt-2 text-xs leading-6 text-muted-foreground">
+                            Review the scope, timeline and requirements before
+                            joining.
+                        </DialogDescription>
+                    </div>
+                    {ready && details && (
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <span className="max-w-full break-words rounded-md bg-surface-2/65 px-2.5 py-1 text-[11px] font-medium text-foreground/75 dark:bg-surface-3/40">
+                                <span className="sr-only">Category: </span>
+                                {details.category?.trim() || "Not specified"}
+                            </span>
+                            <PriorityMark value={details.priority} />
+                        </div>
+                    )}
                 </DialogHeader>
 
                 <div
                     aria-busy={loading}
-                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 sm:py-7"
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6"
                 >
                     {!ready && !error && (
                         <div
@@ -285,67 +285,104 @@ export default function ProjectInvitationDialog({
                     {ready && details && (
                         <div>
                             <section
-                                aria-label="Budget and schedule"
-                                className="rounded-xl border border-brand-secondary-highlight/10 bg-brand-secondary-highlight/[0.035] p-4 sm:p-5 dark:border-border/60 dark:bg-surface-2/35"
+                                aria-labelledby="invitation-client-heading"
+                                className="mb-6 flex min-w-0 items-start gap-3 border-b border-border/25 pb-5"
                             >
-                                <dl className="grid min-w-0 grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-[1.15fr_1fr_1fr] sm:gap-x-6">
+                                <InvitationClientAvatar
+                                    name={details.client.fullName}
+                                    url={details.client.avatarUrl}
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <h3
+                                        id="invitation-client-heading"
+                                        className="text-[11px] leading-5 text-muted-foreground"
+                                    >
+                                        Invitation from
+                                    </h3>
+                                    <p className="mt-0.5 break-words text-sm font-medium text-foreground/90 [overflow-wrap:anywhere]">
+                                        {details.client.fullName?.trim() ||
+                                            "Name not provided"}
+                                    </p>
+                                    <p className="mt-1 break-words text-[11px] leading-5 text-muted-foreground">
+                                        <span className="sr-only">
+                                            Client based in:{" "}
+                                        </span>
+                                        {location || "Location not provided"}
+                                    </p>
+                                </div>
+                            </section>
+
+                            <section
+                                aria-label="Budget and schedule"
+                                className="mb-6 rounded-lg bg-surface-2/45 px-4 py-4 dark:bg-surface-2/40 sm:px-5"
+                            >
+                                <dl className="grid min-w-0 grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-[1.2fr_1fr_1fr]">
                                     <div className="col-span-2 min-w-0 sm:col-span-1">
-                                        <dt className="text-[11px] leading-5 text-muted-foreground">
+                                        <dt className="flex items-center gap-1.5 text-[11px] leading-5 text-muted-foreground">
+                                            <CircleDollarSignIcon
+                                                size={13}
+                                                aria-hidden="true"
+                                            />
                                             Estimated budget
                                         </dt>
-                                        <dd className="mt-1 break-words text-[15px] font-semibold leading-6 tracking-[-0.02em] text-brand-secondary-highlight dark:text-foreground/90 [overflow-wrap:anywhere]">
+                                        <dd className="mt-1 break-words text-xl font-medium leading-7 tracking-[-0.025em] text-brand-secondary-highlight dark:text-secondary [overflow-wrap:anywhere]">
                                             {formatBudget(
                                                 details.budget,
                                                 details.currency,
                                             )}
                                         </dd>
                                     </div>
-                                    <Detail
-                                        label="Start date"
-                                        value={formatDate(details.startDate)}
-                                    />
+                                    <div className="min-w-0">
+                                        <dt className="flex items-center gap-1.5 text-[11px] leading-5 text-muted-foreground">
+                                            <CalendarDaysIcon
+                                                size={13}
+                                                aria-hidden="true"
+                                            />
+                                            Start date
+                                        </dt>
+                                        <dd className="mt-1 break-words text-[13px] font-medium leading-6 text-foreground/85">
+                                            {formatDate(details.startDate)}
+                                        </dd>
+                                    </div>
                                     <Detail
                                         label="Due date"
                                         value={formatDate(details.dueDate)}
                                     />
                                 </dl>
-                                <p className="mt-4 border-t border-border/45 pt-3 text-[11px] leading-5 text-muted-foreground">
+                                <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
                                     Overall project estimate. Agree your
                                     individual fee and payment terms with the
                                     client.
                                 </p>
                             </section>
 
-                            <div className="mt-4 rounded-xl border border-border/60 bg-card p-4 sm:p-5">
+                            <div className="min-w-0 space-y-6">
                                 <section aria-labelledby="invitation-scope-heading">
                                     <SectionHeading id="invitation-scope-heading">
                                         Project scope
                                     </SectionHeading>
-                                    <p className="mt-3 whitespace-pre-line break-words text-[13px] leading-7 text-foreground/80 [overflow-wrap:anywhere]">
+                                    <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-foreground/80 [overflow-wrap:anywhere]">
                                         {details.description?.trim() ||
                                             "No project description was provided."}
                                     </p>
                                 </section>
 
-                                <section
-                                    aria-labelledby="invitation-skills-heading"
-                                    className="mt-6"
-                                >
+                                <section aria-labelledby="invitation-skills-heading">
                                     <SectionHeading id="invitation-skills-heading">
                                         Skills needed
                                     </SectionHeading>
                                     {teamProject && (
                                         <div
                                             aria-label="Team project"
-                                            className="mt-2.5 flex items-start gap-2 rounded-md border border-brand-amber/[0.10] bg-brand-amber/[0.035] px-3 py-2 dark:border-brand-amber/[0.12] dark:bg-brand-amber/[0.035]"
+                                            className="mt-3 flex items-start gap-2 text-muted-foreground"
                                         >
                                             <UsersIcon
-                                                size={12}
+                                                size={13}
                                                 strokeWidth={1.7}
                                                 aria-hidden="true"
-                                                className="mt-1 shrink-0 text-[color:var(--invitation-warm-ink)]"
+                                                className="mt-0.5 shrink-0"
                                             />
-                                            <p className="text-[11px] leading-5 text-muted-foreground">
+                                            <p className="text-[11px] leading-5">
                                                 This is a team project that
                                                 brings together Allocats with
                                                 different skills.
@@ -357,7 +394,7 @@ export default function ProjectInvitationDialog({
                                             {details.skills.map((skill) => (
                                                 <li
                                                     key={skill.id}
-                                                    className="max-w-full break-words rounded-md border border-brand-secondary-highlight/10 bg-brand-secondary-highlight/[0.035] px-2.5 py-0.5 text-[11px] font-medium leading-5 text-brand-secondary-highlight dark:border-border/60 dark:bg-surface-2/50 dark:text-foreground/75 [overflow-wrap:anywhere]"
+                                                    className="max-w-full break-words rounded-md border border-border/35 bg-surface-2/35 px-2.5 py-1 text-[11px] font-medium leading-5 text-foreground/80 dark:bg-surface-2/45 [overflow-wrap:anywhere]"
                                                 >
                                                     {skill.name}
                                                 </li>
@@ -370,77 +407,14 @@ export default function ProjectInvitationDialog({
                                     )}
                                 </section>
 
-                                <div className="mt-6">
-                                    <InvitationProjectFiles
-                                        key={details.id}
-                                        projectId={details.id}
-                                        files={details.files}
-                                        disabled={Boolean(responding)}
-                                    />
-                                </div>
-                            </div>
-                            <div className="mt-4 grid min-w-0 gap-5 rounded-xl border border-border/60 bg-surface-2/20 p-4 sm:grid-cols-2 sm:gap-0 sm:p-5">
-                                <section
-                                    aria-labelledby="invitation-client-heading"
-                                    className="min-w-0 sm:pr-5"
-                                >
-                                    <SectionHeading id="invitation-client-heading">
-                                        About the client
-                                    </SectionHeading>
-                                    <dl className="mt-3 grid min-w-0 gap-3">
-                                        <Detail
-                                            label="Client"
-                                            value={
-                                                details.client.fullName?.trim() ||
-                                                "Name not provided"
-                                            }
-                                        />
-                                        <Detail
-                                            label="Client based in"
-                                            value={
-                                                location ||
-                                                "Location not provided"
-                                            }
-                                        />
-                                    </dl>
-                                    <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
-                                        The client’s location may differ from
-                                        the work site. Confirm where the work
-                                        will happen and whether travel is
-                                        required.
-                                    </p>
-                                </section>
-                                <section
-                                    aria-labelledby="invitation-details-heading"
-                                    className="min-w-0 border-t border-border/50 pt-5 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0"
-                                >
-                                    <SectionHeading id="invitation-details-heading">
-                                        Project details
-                                    </SectionHeading>
-                                    <dl className="mt-3 grid min-w-0 grid-cols-2 gap-x-4 gap-y-3">
-                                        <Detail
-                                            label="Category"
-                                            value={
-                                                <span className="inline-flex max-w-full rounded-md border border-border/55 bg-card px-2 py-0.5 text-[11px] font-medium leading-5 [overflow-wrap:anywhere]">
-                                                    {details.category?.trim() ||
-                                                        "Not specified"}
-                                                </span>
-                                            }
-                                        />
-                                        <Detail
-                                            label="Priority"
-                                            value={
-                                                <PriorityMark
-                                                    value={details.priority}
-                                                />
-                                            }
-                                        />
-                                        <Detail
-                                            label="Invited"
-                                            value={formatDate(
-                                                details.invitedAt,
-                                            )}
-                                        />
+                                <InvitationProjectFiles
+                                    key={details.id}
+                                    projectId={details.id}
+                                    files={details.files}
+                                    disabled={Boolean(responding)}
+                                />
+                                <div className="grid min-w-0 gap-4 border-t border-border/25 pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
+                                    <dl className="min-w-0">
                                         <ProjectReference
                                             key={
                                                 details.projectCode ??
@@ -449,13 +423,26 @@ export default function ProjectInvitationDialog({
                                             value={details.projectCode}
                                         />
                                     </dl>
-                                </section>
+                                    <dl>
+                                        <Detail
+                                            label="Invited"
+                                            value={formatDate(
+                                                details.invitedAt,
+                                            )}
+                                        />
+                                    </dl>
+                                </div>
+                                <p className="text-[11px] leading-5 text-muted-foreground">
+                                    The client’s location may differ from the
+                                    work site. Confirm where the work will
+                                    happen and whether travel is required.
+                                </p>
                             </div>
                         </div>
                     )}
                 </div>
 
-                <div className="shrink-0 border-t border-border/55 bg-surface-2/25 px-5 py-4 sm:px-8">
+                <div className="shrink-0 border-t border-border/25 bg-surface-2/25 px-5 py-4 sm:px-7">
                     {unavailable ? (
                         <div className="flex justify-end">
                             <Button
@@ -491,6 +478,51 @@ export default function ProjectInvitationDialog({
         </Dialog>
     );
 }
+function clientAvatarUrl(value?: string | null) {
+    if (typeof value !== "string" || !value.trim()) return undefined;
+    try {
+        const url = new URL(value);
+        if (
+            (url.protocol !== "https:" && url.protocol !== "http:") ||
+            url.username ||
+            url.password
+        )
+            return undefined;
+        return url.href;
+    } catch {
+        return undefined;
+    }
+}
+function InvitationClientAvatar({
+    name,
+    url,
+}: {
+    name: string | null;
+    url?: string | null;
+}) {
+    const initials =
+        name
+            ?.trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join("") || "?";
+    return (
+        <Avatar className="flex h-11 w-11 shrink-0 overflow-hidden rounded-full bg-surface-2/65 dark:bg-surface-3/40">
+            <AvatarImage
+                src={clientAvatarUrl(url)}
+                alt=""
+                referrerPolicy="no-referrer"
+                crossOrigin="anonymous"
+                className="h-full w-full object-cover"
+            />
+            <AvatarFallback className="flex h-full w-full items-center justify-center text-xs font-medium text-foreground/70">
+                {initials}
+            </AvatarFallback>
+        </Avatar>
+    );
+}
+
 export function InvitationActions({
     responding,
     onAccept,
@@ -517,7 +549,7 @@ export function InvitationActions({
                 variant={dialog ? "outline" : "ghost"}
                 disabled={responding !== null}
                 onClick={() => void onDecline()}
-                className={`${dialog ? "h-10 border-border/65 bg-transparent px-4 text-xs" : "h-9 px-3 text-xs"} rounded-lg font-medium text-muted-foreground shadow-none hover:bg-surface-3/60 hover:text-foreground dark:hover:bg-surface-3/70`}
+                className={`${dialog ? "h-10 border-border/35 bg-transparent px-4 text-xs" : "h-9 px-3 text-xs"} rounded-lg font-medium text-muted-foreground shadow-none hover:bg-surface-3/60 hover:text-foreground dark:hover:bg-surface-3/70`}
             >
                 {responding === "decline" ? (
                     <LoaderCircleIcon
@@ -670,7 +702,7 @@ function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
     return (
         <h3
             id={id}
-            className="text-[13px] font-semibold leading-5 tracking-[-0.01em] text-foreground/90"
+            className="text-[13px] font-medium leading-5 tracking-[-0.01em] text-foreground/90"
         >
             {children}
         </h3>
@@ -685,7 +717,7 @@ function PriorityMark({ value }: { value: string | null }) {
               ? "bg-status-pending"
               : "bg-muted-foreground/50";
     return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-border/55 bg-card px-2 py-0.5 text-[11px] font-medium leading-5 text-foreground/85">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-2/65 px-2.5 py-1 text-[11px] dark:bg-surface-3/40 font-medium leading-5 text-foreground/85">
             <span
                 aria-hidden="true"
                 className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`}
@@ -798,7 +830,7 @@ function InvitationProjectFiles({
                                 onClick={() => setSelected(file)}
                                 aria-label={`Preview ${file.originalFileName}`}
                                 aria-pressed={selected?.id === file.id}
-                                className="group block w-full overflow-hidden rounded-lg border border-border/55 bg-card text-left transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none hover:border-foreground/25 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:opacity-50 dark:hover:border-foreground/25"
+                                className="group block w-full overflow-hidden rounded-lg border border-border/35 bg-card text-left transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none hover:border-brand-secondary-highlight/25 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:opacity-50 dark:hover:border-secondary/20"
                             >
                                 <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-surface-2">
                                     <InvitationFileThumbnail
@@ -816,7 +848,7 @@ function InvitationProjectFiles({
                                     >
                                         {file.originalFileName}
                                     </span>
-                                    <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
                                         {formatInvitationFileSize(
                                             file.sizeBytes,
                                         )}
@@ -922,7 +954,7 @@ function InvitationFileThumbnail({
                 className="flex flex-col items-center gap-2 text-muted-foreground"
             >
                 <Icon size={28} strokeWidth={1.4} />
-                <span className="text-[9px] font-medium uppercase tracking-wider">
+                <span className="text-[11px] font-medium uppercase tracking-wider">
                     {file.originalFileName.split(".").pop()?.slice(0, 8)}
                 </span>
             </span>
@@ -1033,9 +1065,9 @@ function InvitationFilePreview({
         <div
             role="region"
             aria-label={`Preview of ${file.originalFileName}`}
-            className="mt-4 overflow-hidden rounded-lg border border-border/65"
+            className="mt-4 overflow-hidden rounded-lg border border-border/35"
         >
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-surface-2/40 px-3 py-2">
+            <div className="flex items-center justify-between gap-3 border-b border-border/35 bg-surface-2/40 px-3 py-2">
                 <p className="min-w-0 break-words text-xs font-medium">
                     {file.originalFileName}
                 </p>

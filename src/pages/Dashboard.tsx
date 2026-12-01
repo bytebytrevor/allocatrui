@@ -50,7 +50,7 @@ import {
     primaryAction,
     ProjectStatus,
     quietAction,
-    secondaryAction,
+    secondaryAction as workspaceSecondaryAction,
 } from "@/components/workspace-ui";
 import {
     CLOSED_PROJECT_STATUSES,
@@ -59,7 +59,8 @@ import {
 } from "@/components/workspace-utils";
 import type { Project } from "@/Types/project";
 import type { ProjectWorkspaceContext } from "@/Types/projectWorkspaceContext";
-const menuSurface = `${workspaceMenuSurface} !border-border/35`;
+const menuSurface = `${workspaceMenuSurface} !border-border/45 dark:!border-border/35`;
+const secondaryAction = `${workspaceSecondaryAction} !border-border/45 dark:!border-border`;
 const managerLinks = [
     { label: "Manager", path: "", icon: BlocksIcon },
     { label: "Files", path: "files", icon: FolderOpenIcon },
@@ -169,13 +170,13 @@ export default function Dashboard() {
         >
             <header
                 ref={headerRef}
-                className="sticky top-0 z-50 border-b border-border/35 bg-background"
+                className="sticky top-0 z-50 border-b border-border/25 dark:border-border/35 bg-background"
             >
                 <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-8">
                     <DashboardMainNav />
                 </div>
             </header>
-            <div className="sticky top-[var(--workspace-header-height)] z-40 border-b border-border/35 bg-background text-foreground lg:hidden">
+            <div className="sticky top-[var(--workspace-header-height)] z-40 border-b border-border/25 dark:border-border/35 bg-background text-foreground lg:hidden">
                 <div className="flex items-center gap-4 px-4 py-3 sm:px-6 sm:py-4">
                     <div className="min-w-0 flex-1">
                         {loading ? (
@@ -440,7 +441,7 @@ function ProjectSwitcher({
                 <button
                     type="button"
                     aria-label="Switch project"
-                    className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-border/25 bg-card px-4 py-3.5 text-left lg:min-h-12 lg:px-3 lg:py-3 shadow-none outline-none transition-colors hover:bg-surface-1 dark:border-transparent dark:bg-surface-2/40 dark:hover:bg-surface-2/60 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/25 motion-reduce:transition-none"
+                    className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-border/45 bg-card px-4 py-3.5 text-left lg:min-h-12 lg:px-3 lg:py-3 shadow-none outline-none transition-colors hover:bg-surface-1 dark:border-transparent dark:bg-surface-2/40 dark:hover:bg-surface-2/60 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/25 motion-reduce:transition-none"
                 >
                     <ArrowRightLeftIcon
                         size={16}
@@ -489,7 +490,7 @@ function ProjectSwitcher({
                         onChange={(event) => setQuery(event.target.value)}
                         aria-label="Search projects"
                         placeholder="Search projects"
-                        className="h-10 w-full rounded-lg border border-border/35 bg-surface-2/40 pl-9 pr-3 text-base outline-none focus-visible:border-ring/35 focus-visible:ring-2 focus-visible:ring-ring/10 sm:text-xs"
+                        className="h-10 w-full rounded-lg border border-border/45 dark:border-border/35 bg-surface-2/40 pl-9 pr-3 text-base outline-none focus-visible:border-ring/35 focus-visible:ring-2 focus-visible:ring-ring/10 sm:text-xs"
                         onKeyDown={(event) => {
                             if (event.key === "Escape") return;
                             if (event.key === "ArrowDown") {
@@ -563,7 +564,7 @@ function ProjectSwitcher({
                 </div>
                 {canCreate && (
                     <>
-                        <DropdownMenuSeparator className="bg-border/70" />
+                        <DropdownMenuSeparator className="bg-border/25 dark:bg-border/70" />
                         <DropdownMenuItem asChild className={`${menuItem} p-0`}>
                             <Link
                                 to="/projects/new"
