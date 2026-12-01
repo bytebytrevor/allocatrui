@@ -7,7 +7,6 @@ import {
     FileImage,
     FileText,
     FileVideo,
-    Icon,
     Plus,
     Trash,
     Upload,

@@ -1,7 +1,7 @@
 import type { AllocatProfile } from "@/Types/allocatProfile";
 import type { User } from "@/Types/user";
 
-export function avatarFallback(user: AllocatProfile | User) {
+export function avatarFallback(_user: AllocatProfile | User) {
     // const fullname = user.fullName.split(' ');
     return "A";
     // fullname.length > 1
