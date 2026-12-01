@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://https://allocatr-api-preview-fvcag4a3d9frfucm.westus3-01.azurewebsites.net/api/:path*"
-    },
+        "source": "/api/:path*",
+        "destination": "https://allocatr-api-preview-fvcag4a3d9frfucm.westus3-01.azurewebsites.net/api/:path*"
+        },
     {
       "source": "/(.*)",
       "destination": "/index.html"
