@@ -4,7 +4,7 @@ import {
 } from "@/api/projectFileListCache";
 import { useAuth } from "@/auth/useAuth";
 import { isAxiosError } from "axios";
-import { thumbnailCache } from "@/api/thumbnailCache";
+import { thumbnailCache } from "../../thumbnailCache";
 import { useEffect, useId, useRef, useState } from "react";
 import {
     CheckIcon,

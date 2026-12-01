@@ -1,6 +1,6 @@
 import { useProjectUnread } from "@/api/projectMessagingUnread";
 import { projectFileListCache } from "@/api/projectFileListCache";
-import { thumbnailCache } from "@/api/thumbnailCache";
+import { thumbnailCache } from "../../thumbnailCache";
 import {
     useCallback,
     useEffect,

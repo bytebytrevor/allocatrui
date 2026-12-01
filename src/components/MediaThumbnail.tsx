@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PlayIcon } from "lucide-react";
 import type { ProjectFile } from "@/Types/projectFile";
 import { useAuth } from "@/auth/useAuth";
-import { thumbnailCache } from "@/api/thumbnailCache";
+import { thumbnailCache } from "../../thumbnailCache";
 import FileTypeIcon from "./FileTypeIcon";
 import { getPreviewKind } from "./FilePreview";
 export default function MediaThumbnail({ file }: { file: ProjectFile }) {
