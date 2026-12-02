@@ -1,3 +1,4 @@
+import { useAppTheme } from "@/theme/useAppTheme";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -30,8 +31,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-type Theme = "light" | "dark";
 
 type Props = {
     children?: ReactNode;
@@ -86,19 +85,6 @@ function getInitials(name?: string | null) {
     );
 }
 
-function getInitialTheme(): Theme {
-    if (typeof window === "undefined") return "dark";
-    try {
-        const saved = window.localStorage.getItem("theme");
-        if (saved === "light" || saved === "dark") return saved;
-    } catch {
-        // Theme switching still works when browser storage is unavailable.
-    }
-    return document.documentElement.classList.contains("light")
-        ? "light"
-        : "dark";
-}
-
 function getPageLabel(pathname: string): string {
     const path = pathname.replace(/\/+$/, "") || "/";
     const pages: Record<string, string> = {
@@ -137,7 +123,7 @@ export default function DashboardMainNav({ children }: Props) {
     const pageLabel = getPageLabel(pathname);
     const { user, logout, refreshUser } = useAuth();
     const signedIn = Boolean(user?.userId);
-    const [theme, setTheme] = useState<Theme>(getInitialTheme);
+    const { theme, setTheme } = useAppTheme();
     const [loggingOut, setLoggingOut] = useState(false);
     const [becomeAllocatOpen, setBecomeAllocatOpen] = useState(false);
     const [becomingAllocat, setBecomingAllocat] = useState(false);
@@ -147,18 +133,6 @@ export default function DashboardMainNav({ children }: Props) {
         () => getInitials(user?.fullName),
         [user?.fullName],
     );
-
-    useEffect(() => {
-        const root = document.documentElement;
-        root.classList.toggle("dark", theme === "dark");
-        root.classList.toggle("light", theme === "light");
-        root.style.colorScheme = theme;
-        try {
-            window.localStorage.setItem("theme", theme);
-        } catch {
-            // Storage is optional.
-        }
-    }, [theme]);
 
     useEffect(() => {
         if (!signedIn) setBecomeAllocatOpen(false);

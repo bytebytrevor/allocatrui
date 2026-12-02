@@ -1,5 +1,6 @@
+import { useAppTheme } from "@/theme/useAppTheme";
 import NotificationBell from "@/components/NotificationBell";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
     ArrowUpRightIcon,
@@ -25,7 +26,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-type Theme = "light" | "dark";
 const focus =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35";
 const accountItem =
@@ -36,18 +36,7 @@ const quietAction = [
     "dark:hover:bg-surface-3/65 motion-reduce:transition-none",
     focus,
 ].join(" ");
-function getInitialTheme(): Theme {
-    if (typeof window === "undefined") return "dark";
-    try {
-        const saved = window.localStorage.getItem("theme");
-        if (saved === "light" || saved === "dark") return saved;
-    } catch {
-        // Theme switching remains available when browser storage is blocked.
-    }
-    return document.documentElement.classList.contains("light")
-        ? "light"
-        : "dark";
-}
+
 function getPageLabel(pathname: string): string {
     const path = pathname.replace(/\/+$/, "") || "/";
     const pages: Record<string, string> = {
@@ -88,18 +77,7 @@ export default function MinimalNavMenu() {
     const [loggingOut, setLoggingOut] = useState(false);
     const logoutBusy = useRef(false);
     const signedIn = Boolean(user?.userId);
-    const [theme, setTheme] = useState<Theme>(getInitialTheme);
-    useEffect(() => {
-        const root = document.documentElement;
-        root.classList.toggle("dark", theme === "dark");
-        root.classList.toggle("light", theme === "light");
-        root.style.colorScheme = theme;
-        try {
-            window.localStorage.setItem("theme", theme);
-        } catch {
-            /* Storage is optional. */
-        }
-    }, [theme]);
+    const { theme, setTheme } = useAppTheme();
     async function handleLogout() {
         if (!user?.userId || logoutBusy.current) return;
         logoutBusy.current = true;

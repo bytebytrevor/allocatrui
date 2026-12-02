@@ -1,3 +1,4 @@
+import { useAppTheme } from "@/theme/useAppTheme";
 import {
     MenuIcon,
     MoonIcon,
@@ -6,13 +7,11 @@ import {
     SunIcon,
     XIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import AllocatrLogo from "./AllocatrLogo";
 import { Button } from "./ui/button";
-
-type Theme = "light" | "dark";
 
 const navigationItems = [
     {
@@ -27,30 +26,9 @@ const navigationItems = [
     },
 ];
 
-function getInitialTheme(): Theme {
-    const storedTheme = localStorage.getItem("theme");
-
-    if (storedTheme === "light" || storedTheme === "dark") {
-        return storedTheme;
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-}
-
 function MainNav() {
-    const [theme, setTheme] = useState<Theme>(getInitialTheme);
+    const { theme, setTheme } = useAppTheme();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-    useEffect(() => {
-        const root = document.documentElement;
-
-        root.classList.toggle("dark", theme === "dark");
-        root.classList.toggle("light", theme === "light");
-
-        localStorage.setItem("theme", theme);
-    }, [theme]);
 
     function toggleTheme() {
         setTheme((currentTheme) =>

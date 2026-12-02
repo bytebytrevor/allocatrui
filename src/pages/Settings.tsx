@@ -76,7 +76,7 @@ function SettingsPage() {
         setLoading(true);
         setError("");
         void getAccountSettings(controller.signal)
-            .then((data) => {
+            .then((data: any) => {
                 if (!controller.signal.aborted) setSettings(data);
             })
             .catch((cause: unknown) => {
@@ -124,7 +124,7 @@ function SettingsPage() {
                                     aria-current={
                                         active === id ? "page" : undefined
                                     }
-                                    className={`flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg border-l-2 px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none ${active === id ? "border-brand-secondary-highlight text-brand-secondary-highlight dark:border-secondary dark:text-secondary" : "border-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground"}`}
+                                    className={`flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none ${active === id ? "bg-surface-2/75 text-brand-secondary-highlight dark:bg-surface-3/45 dark:text-secondary" : "text-muted-foreground hover:bg-surface-2/45 hover:text-foreground"}`}
                                 >
                                     <Icon size={16} aria-hidden="true" />
                                     {label}
@@ -171,7 +171,7 @@ function SettingsPage() {
                                     hidden={active !== "notifications"}
                                     settings={settings}
                                     onSaved={(notifications) =>
-                                        setSettings((current) =>
+                                        setSettings((current: any) =>
                                             current
                                                 ? { ...current, notifications }
                                                 : current,
@@ -186,7 +186,7 @@ function SettingsPage() {
                                         hidden={active !== "privacy"}
                                         settings={settings}
                                         onSaved={(isProfileVisible) =>
-                                            setSettings((current) =>
+                                            setSettings((current: any) =>
                                                 current
                                                     ? {
                                                           ...current,
@@ -694,7 +694,7 @@ function NotificationsSection({
                             />
                         ))}
                 </fieldset>
-                <div className="mt-6 rounded-lg bg-surface-2 p-4 text-sm leading-6 text-muted-foreground">
+                <div className="mt-6 rounded-lg bg-surface-2/45 p-4 text-sm leading-6 text-muted-foreground">
                     <p className="flex items-center gap-2 font-medium text-foreground">
                         <MailIcon size={15} aria-hidden="true" />
                         Account emails stay on
@@ -767,7 +767,7 @@ function AppearanceSection({ hidden }: { hidden: boolean }) {
                     ).map(({ value, label, icon: Icon }) => (
                         <label
                             key={value}
-                            className={`relative flex cursor-pointer items-center gap-3 rounded-lg border p-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40 ${draft === value ? "border-brand-secondary-highlight bg-card dark:border-secondary" : "border-border/30 bg-card hover:bg-surface-2"}`}
+                            className={`relative flex cursor-pointer items-center gap-3 rounded-lg border p-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40 ${draft === value ? "border-border/55 bg-surface-2/60 dark:border-border/45" : "border-border/30 hover:bg-surface-2/35"}`}
                         >
                             <input
                                 type="radio"
