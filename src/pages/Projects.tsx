@@ -10,7 +10,6 @@ import {
 import { MotionConfig, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
-    ArrowRightIcon,
     BanIcon,
     BriefcaseBusinessIcon,
     CheckCircle2Icon,
@@ -109,29 +108,31 @@ const SORT_OPTIONS: SortOption[] = [
 /* =========================================================
    THEME — dashboard accents and semantic status tokens
 ========================================================= */
+// Local theme tokens keep the workspace aligned with the landing page without
+// changing the selected account theme or the appearance of other routes.
+const projectsPageSurface = [
+    "min-h-screen bg-background text-foreground",
+    "dark:[--background:#101719] dark:[--foreground:#f5f6f0]",
+    "dark:[--card:#182225] dark:[--card-foreground:#f5f6f0]",
+    "dark:[--surface-1:#121b1e] dark:[--surface-2:#1b272a] dark:[--surface-3:#263337]",
+    "dark:[--border:#344044] dark:[--muted-foreground:#a1aeac]",
+].join(" ");
 const primaryActionButton = [
-    "border border-brand-secondary-highlight/20",
-    "bg-brand-secondary-highlight text-primary-foreground",
+    "border border-transparent bg-brand-secondary-highlight text-primary-foreground",
     "hover:bg-brand-secondary-highlight hover:text-primary-foreground",
-    "dark:border-secondary/20 dark:bg-secondary",
-    "dark:text-secondary-foreground",
+    "dark:bg-secondary dark:text-secondary-foreground",
     "dark:hover:bg-secondary dark:hover:text-secondary-foreground",
-    "transition-opacity duration-150 hover:opacity-90",
-    "focus-visible:ring-2 focus-visible:ring-ring/35",
+    "transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring/35",
     "motion-reduce:transition-none",
 ].join(" ");
 const secondaryActionButton = [
-    "border-border/70 bg-card text-foreground/85",
-    "hover:bg-card hover:text-foreground",
-    "dark:border-border/35 dark:hover:border-border/60",
-    "transition-[border-color,color] duration-150",
-    "focus-visible:ring-2 focus-visible:ring-ring/35",
+    "border-border/65 bg-transparent text-foreground",
+    "hover:bg-surface-3 hover:text-foreground",
+    "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/35",
     "motion-reduce:transition-none",
 ].join(" ");
 const softIconSurface = [
-    "bg-surface-3/65 text-brand-secondary-highlight",
-    "ring-1 ring-inset ring-border/35",
-    "dark:bg-surface-2/80 dark:text-secondary dark:ring-border/35",
+    "text-brand-secondary-highlight dark:text-secondary",
 ].join(" ");
 const focusStyle = [
     "focus-visible:outline-none",
@@ -661,16 +662,16 @@ function ProjectsPage() {
                   ? "Your completed and closed client projects."
                   : "The client work currently on your plate.";
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className={projectsPageSurface}>
             <WorkspaceHeader />
             {showNewClientState ? (
-                <main className="container mx-auto px-5 py-10 sm:py-14 md:px-8">
+                <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
                     <NewClientWelcome firstName={firstName} />
                 </main>
             ) : (
-                <main className="container mx-auto px-5 pb-28 pt-7 sm:pt-9 md:px-8 xl:pb-12">
+                <main className="mx-auto w-full max-w-[1600px] px-5 pb-24 pt-6 sm:px-8 sm:pt-8 lg:px-12 xl:pb-16">
                     <WorkspaceMasthead firstName={firstName} />
-                    <div className="mt-7 grid min-w-0 items-start gap-7 xl:grid-cols-[minmax(0,1fr)_272px]">
+                    <div className="mt-7 grid min-w-0 items-start gap-7 sm:mt-8 xl:grid-cols-[minmax(0,1fr)_272px] xl:gap-8">
                         <div
                             role="region"
                             aria-label="Projects workspace"
@@ -696,10 +697,10 @@ function ProjectsPage() {
                                     }}
                                 >
                                     <div className="min-w-0">
-                                        <h2 className="text-lg font-medium leading-snug tracking-[-0.02em] text-foreground/90 sm:text-xl dark:text-foreground">
+                                        <h2 className="text-lg font-medium leading-snug tracking-[-0.025em] text-foreground sm:text-xl">
                                             {sectionTitle}
                                         </h2>
-                                        <p className="mt-1.5 max-w-2xl text-[13px] leading-6 text-muted-foreground">
+                                        <p className="mt-2 max-w-2xl text-[0.8125rem] leading-5 text-muted-foreground">
                                             {sectionDescription}
                                         </p>
                                     </div>
@@ -729,7 +730,7 @@ function ProjectsPage() {
                                                 role="status"
                                                 aria-live="polite"
                                                 aria-atomic="true"
-                                                className="mt-3 text-[11px] leading-5 text-muted-foreground"
+                                                className="mt-3 text-xs leading-5 text-muted-foreground"
                                             >
                                                 {visibleCount} of {currentCount}{" "}
                                                 {isWorkSection
@@ -784,7 +785,7 @@ function ProjectsPage() {
                                                         workLoaded && (
                                                             <div
                                                                 role="alert"
-                                                                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/35 bg-surface-2/40 px-4 py-3 dark:border-border/35"
+                                                                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/35 bg-surface-2 px-4 py-3 dark:border-border/35"
                                                             >
                                                                 <p className="text-xs leading-5 text-muted-foreground">
                                                                     Your work
@@ -926,8 +927,8 @@ function ProjectsPage() {
 ========================================================= */
 function WorkspaceHeader() {
     return (
-        <header className="sticky top-0 z-50 shrink-0 border-b border-border/35 bg-background dark:border-border/35">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-50 shrink-0 border-b border-border/50 bg-background">
+            <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-7 lg:px-11">
                 <DashboardMainNav />
             </div>
         </header>
@@ -947,7 +948,7 @@ function ProjectSearch({
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
     return (
-        <div className="flex min-h-10 w-full min-w-0 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3 transition-[border-color,box-shadow] duration-150 focus-within:border-ring/50 focus-within:ring-2 focus-within:ring-ring/15 motion-reduce:transition-none sm:w-auto sm:flex-1 sm:basis-56 sm:max-w-md dark:border-border/35 dark:bg-surface-2/45">
+        <div className="flex min-h-10 w-full min-w-0 items-center gap-2.5 rounded-lg border border-border/60 bg-card px-4 transition-[border-color,box-shadow] duration-150 focus-within:border-ring/50 focus-within:ring-2 focus-within:ring-ring/15 motion-reduce:transition-none sm:w-auto sm:flex-1 sm:basis-56 sm:max-w-md">
             <SearchIcon
                 size={14}
                 aria-hidden="true"
@@ -967,7 +968,7 @@ function ProjectSearch({
                 placeholder={placeholder}
                 aria-label={placeholder}
                 autoComplete="off"
-                className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/65 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
+                className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/65 sm:text-xs [&::-webkit-search-cancel-button]:appearance-none"
             />
             {value && (
                 <button
@@ -1010,10 +1011,10 @@ function NewClientWelcome({ firstName }: { firstName: string }) {
                 >
                     <SparklesIcon size={16} aria-hidden="true" />
                 </span>
-                <h2 className="mt-5 text-xl font-medium leading-snug tracking-[-0.025em] text-foreground/90 sm:text-2xl">
+                <h2 className="mt-4 text-lg font-medium leading-snug tracking-[-0.025em] text-foreground/90 sm:text-xl">
                     What would you like to do first?
                 </h2>
-                <p className="mt-3 max-w-md text-sm leading-7 text-muted-foreground">
+                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
                     Create a project if you already know what needs to be done,
                     or discover Allocats and find the right person first.
                 </p>
@@ -1021,21 +1022,24 @@ function NewClientWelcome({ firstName }: { firstName: string }) {
                     <Button
                         asChild
                         className={
-                            "h-10 rounded-lg px-5 text-xs font-medium shadow-none " +
+                            "h-10 rounded-lg px-4 text-xs font-medium shadow-none " +
                             primaryActionButton
                         }
                     >
                         <Link to="/projects/new">
-                            <PlusIcon size={14} aria-hidden="true" />
+                            <PlusIcon
+                                size={14}
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
                             Create a project
-                            <ArrowRightIcon size={12} aria-hidden="true" />
                         </Link>
                     </Button>
                     <Button
                         asChild
                         variant="outline"
                         className={
-                            "h-10 rounded-lg px-5 text-xs font-medium shadow-none " +
+                            "h-10 rounded-lg px-4 text-xs font-medium shadow-none " +
                             secondaryActionButton
                         }
                     >
@@ -1045,7 +1049,7 @@ function NewClientWelcome({ firstName }: { firstName: string }) {
                         </Link>
                     </Button>
                 </div>
-                <p className="mt-4 text-[11px] text-muted-foreground">
+                <p className="mt-4 text-xs text-muted-foreground">
                     You can do either at any time.
                 </p>
             </motion.section>
@@ -1068,18 +1072,27 @@ function WorkspaceMasthead({
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: "easeOut" }}
-            className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+            className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"
         >
             <div className="min-w-0">
-                <p className="text-[10px] font-medium uppercase leading-4 tracking-[0.16em] text-muted-foreground">
+                <p className="flex items-center gap-2.5 text-[0.625rem] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                    <span
+                        aria-hidden="true"
+                        className="h-px w-5 bg-brand-secondary-highlight dark:bg-secondary"
+                    />
                     Your Allocatr workspace
                 </p>
-                <h1 className="mt-2 break-words text-2xl font-medium leading-tight tracking-[-0.035em] text-foreground/95 sm:text-3xl">
-                    Let’s get to work{firstName ? `, ${firstName}` : ""}.
+                <h1 className="mt-3 max-w-3xl break-words text-[1.75rem] font-medium leading-tight tracking-[-0.04em] text-foreground sm:text-[2rem]">
+                    Let’s get to work{firstName ? ", " : "."}
+                    {firstName && (
+                        <span className="[font-family:Georgia,serif] font-normal italic text-brand-secondary-highlight dark:text-secondary">
+                            {firstName}.
+                        </span>
+                    )}
                 </h1>
             </div>
             {showActions && (
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:pb-1">
                     <Button
                         asChild
                         className={
@@ -1088,7 +1101,11 @@ function WorkspaceMasthead({
                         }
                     >
                         <Link to="/projects/new" aria-label="New project">
-                            <PlusIcon size={13} aria-hidden="true" />
+                            <PlusIcon
+                                size={14}
+                                aria-hidden="true"
+                                className="size-3.5"
+                            />
                             New project
                         </Link>
                     </Button>
@@ -1101,7 +1118,6 @@ function WorkspaceMasthead({
                         }
                     >
                         <Link to="/discover" aria-label="Discover Allocats">
-                            <SearchIcon size={13} aria-hidden="true" />
                             Discover Allocats
                         </Link>
                     </Button>
@@ -1133,12 +1149,12 @@ function WorkspaceOverview({
         workspaceSection === "work" ? "Cancelled work" : "Cancelled projects";
     return (
         <section aria-label="Project summary" className="min-w-0">
-            <div className="flex min-w-0 items-end justify-between gap-3 border-b border-border/35">
+            <div className="flex min-w-0 items-end justify-between gap-3 border-b border-border/60">
                 <h2
                     className={
                         isAllocat
                             ? "sr-only"
-                            : "pb-3 text-sm font-medium text-foreground/85"
+                            : "pb-4 text-base font-medium text-foreground"
                     }
                 >
                     {workspaceSection === "work"
@@ -1220,8 +1236,8 @@ function WorkspaceOverview({
                                     className={[
                                         "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors sm:h-9 sm:w-9",
                                         cancelledItem.active
-                                            ? "bg-surface-2/65 text-brand-secondary-highlight dark:bg-card dark:text-secondary"
-                                            : "text-muted-foreground hover:bg-surface-2 hover:text-foreground dark:hover:bg-surface-3/55",
+                                            ? "bg-surface-2 text-brand-secondary-highlight dark:bg-card dark:text-secondary"
+                                            : "text-muted-foreground hover:bg-surface-2 hover:text-foreground dark:hover:bg-surface-3",
                                         focusStyle,
                                     ].join(" ")}
                                 >
@@ -1244,7 +1260,7 @@ function WorkspaceOverview({
                                         cancelledItem.onClick?.();
                                         onClearSearch();
                                     }}
-                                    className="min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs font-medium outline-none focus:bg-surface-3/60"
+                                    className="min-h-9 gap-3 rounded-lg px-3 py-2 text-xs font-medium outline-none focus:bg-surface-3"
                                 >
                                     <BanIcon
                                         size={14}
@@ -1254,7 +1270,7 @@ function WorkspaceOverview({
                                     <span className="flex-1">
                                         {cancelledLabel}
                                     </span>
-                                    <span className="text-[11px] tabular-nums text-muted-foreground">
+                                    <span className="text-xs tabular-nums text-muted-foreground">
                                         {cancelledItem.value}
                                     </span>
                                     {cancelledItem.active && (
@@ -1281,7 +1297,7 @@ function WorkspaceOverview({
                 <div
                     role="group"
                     aria-label="Filter by status"
-                    className="grid min-w-0 grid-cols-3 gap-2 sm:gap-3 lg:max-w-3xl"
+                    className="grid w-full min-w-0 max-w-[600px] grid-cols-3 gap-2.5 sm:gap-3"
                 >
                     {primaryItems.map((item) => (
                         <WorkspaceMetric
@@ -1316,44 +1332,51 @@ function WorkspaceMetric({
             aria-label={item.label + ": " + item.value}
             title={item.label}
             className={[
-                "group flex min-h-[76px] min-w-0 items-start gap-3 rounded-lg border border-brand-secondary-highlight/[0.09] px-3 py-3.5 text-left shadow-none transition-[background-color,border-color,box-shadow] duration-150 dark:border-border/30 motion-reduce:transition-none sm:px-4",
-                item.active
-                    ? "bg-[color:color-mix(in_srgb,var(--brand-secondary-highlight)_8%,var(--card))] dark:bg-[color:color-mix(in_srgb,var(--foreground)_5%,var(--card))]"
-                    : "bg-[color:color-mix(in_srgb,var(--brand-secondary-highlight)_4%,var(--card))] hover:border-brand-secondary-highlight/[0.175] hover:bg-[color:color-mix(in_srgb,var(--brand-secondary-highlight)_6%,var(--card))] hover:shadow-sm dark:bg-card dark:hover:border-border/40 dark:hover:bg-card",
+                "group relative isolate flex min-h-[108px] min-w-0 flex-col justify-between rounded-lg px-3.5 pb-3.5 pt-6 text-left transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[120px] sm:px-4 sm:pb-4 sm:pt-7",
+                appearance.ink,
                 focusStyle,
                 "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             ].join(" ")}
         >
-            <span
+            <svg
                 aria-hidden="true"
-                className={[
-                    "hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex",
-                    item.active
-                        ? "bg-brand-secondary-highlight/[0.08] dark:bg-surface-3/55"
-                        : "bg-surface-2/75 dark:bg-surface-3/35",
-                    appearance.icon,
-                ].join(" ")}
+                focusable="false"
+                viewBox="0 0 200 120"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
             >
-                <Icon size={20} />
-            </span>
-            <span className="min-w-0 pt-0.5">
-                <span
+                <path
+                    d="M11 1H67Q72 1 75 5L84 14H189Q199 14 199 24V109Q199 119 189 119H11Q1 119 1 109V11Q1 1 11 1Z"
+                    strokeWidth={1.5}
+                    vectorEffect="non-scaling-stroke"
                     className={[
-                        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium leading-5",
+                        appearance.surface,
                         item.active
-                            ? "text-brand-secondary-highlight dark:text-secondary"
-                            : "text-foreground/90",
+                            ? "stroke-[#354643] dark:stroke-[#B3BDB6]"
+                            : "stroke-transparent",
                     ].join(" ")}
-                >
+                />
+            </svg>
+            <span className="flex w-full min-w-0 items-start justify-between gap-1.5">
+                <span className="min-w-0 break-words text-xs font-medium leading-5">
                     {item.label}
-                    {item.attention && <AttentionDot />}
                 </span>
-                <span className="mt-1 block text-[11px] leading-5 text-muted-foreground">
-                    <span className="font-medium tabular-nums">
-                        {item.value}
-                    </span>{" "}
+                <Icon
+                    size={16}
+                    className="hidden shrink-0 sm:block"
+                    aria-hidden="true"
+                />
+            </span>
+            <span className="mt-3 flex min-w-0 items-baseline gap-2 sm:gap-2.5">
+                <span className="text-2xl font-medium leading-none tracking-[-0.04em] tabular-nums sm:text-[1.75rem]">
+                    {item.value}
+                </span>
+                <span className="hidden text-[0.6875rem] min-[400px]:inline">
                     {item.value === 1 ? "project" : "projects"}
                 </span>
+                {item.attention && !item.active ? (
+                    <AttentionDot className="self-center" inheritColor />
+                ) : null}
             </span>
         </button>
     );
@@ -1384,7 +1407,7 @@ function WorkspaceTab({
             tabIndex={active ? 0 : -1}
             onClick={onClick}
             className={[
-                "relative inline-flex h-11 min-w-0 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-1 text-xs font-medium sm:text-sm",
+                "relative inline-flex h-11 min-w-0 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-1 text-xs font-medium",
                 "transition-colors duration-150 motion-reduce:transition-none",
                 focusStyle,
                 active
@@ -1405,14 +1428,32 @@ function WorkspaceTab({
         </button>
     );
 }
-function AttentionDot({ className = "" }: { className?: string }) {
+function AttentionDot({
+    className = "",
+    inheritColor = false,
+}: {
+    className?: string;
+    inheritColor?: boolean;
+}) {
+    const fill = inheritColor
+        ? "bg-current"
+        : "bg-brand-secondary-highlight dark:bg-secondary";
     return (
         <span
             aria-hidden="true"
             className={"relative inline-flex h-1.5 w-1.5 shrink-0 " + className}
         >
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-secondary-highlight opacity-60 dark:bg-secondary motion-reduce:hidden" />
-            <span className="relative inline-flex h-full w-full rounded-full bg-brand-secondary-highlight dark:bg-secondary" />
+            <span
+                className={
+                    "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden " +
+                    fill
+                }
+            />
+            <span
+                className={
+                    "relative inline-flex h-full w-full rounded-full " + fill
+                }
+            />
         </span>
     );
 }
@@ -1437,11 +1478,13 @@ function ProjectControls({
                 onChange={setSort}
                 options={SORT_OPTIONS}
                 label="Sort projects"
+                appearance="studio"
             />
             <ViewModeToggle
                 value={view}
                 onChange={setView}
                 label="Project layout"
+                appearance="studio"
             />
         </div>
     );
@@ -1481,7 +1524,7 @@ function ProjectSearchResults({
                                 {group.label}
                             </span>
                         </h3>
-                        <span className="shrink-0 rounded-md border border-border/35 bg-surface-2/45 px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground dark:border-border/35">
+                        <span className="shrink-0 rounded-md border border-border/35 bg-surface-2 px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground dark:border-border/35">
                             {group.projects.length}
                         </span>
                         <span
@@ -1558,7 +1601,7 @@ function ProjectGrid<T extends Project>({
                 compactSpacing ? "mt-4" : "mt-5",
                 view === "grid"
                     ? "grid min-w-0 gap-4 md:grid-cols-2 2xl:grid-cols-3"
-                    : "flex min-w-0 flex-col",
+                    : "flex min-w-0 flex-col gap-3",
             ].join(" ")}
         >
             {projects.map((project) =>
@@ -1566,12 +1609,14 @@ function ProjectGrid<T extends Project>({
                     <GridView
                         key={project.id}
                         project={project}
+                        appearance="studio"
                         onProjectUpdated={onProjectUpdated}
                     />
                 ) : (
                     <ListView
                         key={project.id}
                         project={project}
+                        appearance="studio"
                         onProjectUpdated={onProjectUpdated}
                     />
                 ),
@@ -1613,18 +1658,18 @@ function InvitationCard({
     }
     return (
         <>
-            <article className="relative overflow-hidden rounded-xl border border-border/70 bg-card p-5 sm:p-6 dark:border-border/35">
+            <article className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-5 sm:p-6">
                 <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-3">
-                            <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.15em] text-status-pending-foreground">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-status-pending/10">
+                            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.15em] text-status-pending-foreground">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-2">
                                     <SendIcon size={11} aria-hidden="true" />
                                 </span>
                                 Project invitation
                             </span>
                             {project.invitedAt && (
-                                <span className="text-[11px] text-muted-foreground/80">
+                                <span className="text-xs text-muted-foreground/80">
                                     {formatShortDate(project.invitedAt)}
                                 </span>
                             )}
@@ -1645,7 +1690,6 @@ function InvitationCard({
                             }
                         >
                             Review project
-                            <ArrowRightIcon size={12} aria-hidden="true" />
                         </button>
                     </div>
                     <InvitationActions
@@ -1677,7 +1721,7 @@ function WorkSectionLoading() {
     return (
         <section
             role="status"
-            className="mt-6 flex min-h-[200px] items-center justify-center rounded-xl border border-border/35 bg-surface-2/60 dark:border-border dark:bg-surface-1"
+            className="mt-6 flex min-h-[200px] items-center justify-center rounded-2xl border border-border/60 bg-card dark:border-border/60 dark:bg-card"
         >
             <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                 <LoaderCircleIcon
@@ -1694,7 +1738,7 @@ function WorkLoadError({ onRetry }: { onRetry: () => void }) {
     return (
         <section
             role="alert"
-            className="mt-6 overflow-hidden rounded-xl border border-border/35 bg-card p-6 sm:p-8 dark:border-border dark:bg-surface-1"
+            className="mt-6 overflow-hidden rounded-2xl border border-border/60 bg-card p-6 sm:p-8 dark:border-border/60 dark:bg-card"
         >
             <div className="max-w-md">
                 <span
@@ -1708,7 +1752,7 @@ function WorkLoadError({ onRetry }: { onRetry: () => void }) {
                 <h2 className="mt-5 text-lg font-medium tracking-[-0.02em] text-foreground/90 dark:text-foreground">
                     Your work could not be loaded.
                 </h2>
-                <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     We couldn't retrieve your client projects and invitations.
                 </p>
                 <Button
@@ -1716,7 +1760,7 @@ function WorkLoadError({ onRetry }: { onRetry: () => void }) {
                     variant="outline"
                     onClick={onRetry}
                     className={
-                        "mt-5 h-9 rounded-lg px-4 text-xs font-medium shadow-none " +
+                        "mt-5 h-10 rounded-lg px-4 text-xs font-medium shadow-none " +
                         secondaryActionButton
                     }
                 >
@@ -1739,7 +1783,7 @@ function SearchEmptyState({ onClear }: { onClear: () => void }) {
                     variant="outline"
                     onClick={onClear}
                     className={
-                        "mt-5 h-9 rounded-lg px-4 text-xs font-medium shadow-none " +
+                        "mt-5 h-10 rounded-lg px-4 text-xs font-medium shadow-none " +
                         secondaryActionButton
                     }
                 >
@@ -1762,7 +1806,7 @@ function EmptyCollection({
     action?: ReactNode;
 }) {
     return (
-        <section className="mt-6 overflow-hidden rounded-xl border border-border/35 bg-surface-2/60 px-6 py-9 sm:px-8 sm:py-10 dark:border-border dark:bg-surface-1">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-border/60 bg-card px-6 py-9 sm:px-8 sm:py-10 dark:border-border/60 dark:bg-card">
             <div className="max-w-md">
                 <span
                     className={
@@ -1775,7 +1819,7 @@ function EmptyCollection({
                 <h2 className="mt-5 text-lg font-medium tracking-[-0.02em] text-foreground/90 sm:text-xl dark:text-foreground">
                     {title}.
                 </h2>
-                <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {description}
                 </p>
                 {action}
@@ -1785,7 +1829,7 @@ function EmptyCollection({
 }
 function WorkspaceLoading() {
     return (
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <div className={`${projectsPageSurface} flex flex-col`}>
             <WorkspaceHeader />
             <main className="container mx-auto flex flex-1 px-5 md:px-8">
                 <LoadingState
@@ -1798,17 +1842,17 @@ function WorkspaceLoading() {
 }
 function WorkspaceError({ onRetry }: { onRetry: () => Promise<void> }) {
     return (
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <div className={`${projectsPageSurface} flex flex-col`}>
             <WorkspaceHeader />
             <main className="container mx-auto flex flex-1 items-center px-5 py-20 md:px-8">
                 <div className="max-w-lg">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-status-overdue/[0.08] text-status-overdue-foreground">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-status-overdue-foreground">
                         <FolderOpenIcon size={20} aria-hidden="true" />
                     </span>
                     <h1 className="mt-6 text-3xl font-medium leading-tight tracking-[-0.03em] text-foreground/90 dark:text-foreground">
                         We could not load your workspace.
                     </h1>
-                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
                         Something interrupted the connection. Try loading the
                         projects again.
                     </p>
@@ -1832,27 +1876,27 @@ function WorkspaceError({ onRetry }: { onRetry: () => Promise<void> }) {
    HELPERS
 ========================================================= */
 function getMetricAppearance(emphasis?: SummaryItem["emphasis"]): {
-    icon: string;
-    line: string;
+    surface: string;
+    ink: string;
 } {
     if (emphasis === "danger")
         return {
-            icon: "text-status-overdue-foreground",
-            line: "bg-status-overdue",
+            surface: "fill-[#896660] dark:fill-[#674E47]",
+            ink: "text-white",
         };
     if (emphasis === "warning")
         return {
-            icon: "text-status-pending-foreground",
-            line: "bg-status-pending",
+            surface: "fill-[#B98D55] dark:fill-[#DAA050]",
+            ink: "text-white dark:text-[#172015]",
         };
     if (emphasis === "success")
         return {
-            icon: "text-status-complete-foreground",
-            line: "bg-status-complete",
+            surface: "fill-[#63946B] dark:fill-[#5DBD3E]",
+            ink: "text-white dark:text-[#172015]",
         };
     return {
-        icon: "text-brand-secondary-highlight dark:text-secondary",
-        line: "bg-brand-secondary-highlight dark:bg-secondary",
+        surface: "fill-[#3D6875] dark:fill-[#BEC238]",
+        ink: "text-white dark:text-secondary-foreground",
     };
 }
 function normalizeProjectStatus(status?: string | null) {

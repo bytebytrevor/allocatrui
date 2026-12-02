@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
-    ArrowRightIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
     ChevronUpIcon,
@@ -161,11 +160,11 @@ function loadSpotlights(excludeUserId?: string): Promise<SpotlightProfile[]> {
 const focus =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-card";
 const iconButton =
-    "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-3/60 hover:text-foreground disabled:opacity-40 motion-reduce:transition-none " +
+    "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground disabled:opacity-40 motion-reduce:transition-none " +
     focus;
 const accent = "text-brand-secondary-highlight dark:text-secondary";
 const card =
-    "min-w-0 overflow-hidden rounded-xl border border-border/70 bg-card dark:border-border/35";
+    "min-w-0 overflow-hidden rounded-xl border border-border/60 bg-card";
 
 export default function WorkspaceDiscoverySidebar({
     excludeUserId,
@@ -226,7 +225,7 @@ function DiscoverySidebar({ excludeUserId }: { excludeUserId?: string }) {
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
                 className={
-                    "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-12 max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-xl bg-brand-secondary-highlight px-4 text-xs font-medium text-primary-foreground shadow-sm shadow-black/10 transition-opacity hover:opacity-90 dark:bg-secondary dark:text-secondary-foreground motion-reduce:transition-none " +
+                    "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-11 max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-lg bg-brand-secondary-highlight px-4 text-xs font-medium text-primary-foreground shadow-sm shadow-black/10 transition-opacity hover:opacity-90 dark:bg-secondary dark:text-secondary-foreground motion-reduce:transition-none " +
                     focus
                 }
             >
@@ -242,7 +241,7 @@ function DiscoverySidebar({ excludeUserId }: { excludeUserId?: string }) {
                 className="!fixed !inset-x-0 !bottom-0 !top-auto z-[70] !mx-auto flex !max-h-[85dvh] !w-full !max-w-lg !translate-x-0 !translate-y-0 flex-col gap-0 overflow-hidden !rounded-b-none !rounded-t-2xl !border-0 bg-background !p-0 text-foreground shadow-xl shadow-black/15 data-[state=open]:!animate-none data-[state=closed]:!animate-none"
             >
                 <DialogHeader className="shrink-0 px-5 pb-2 pr-12 pt-5 text-left">
-                    <DialogTitle className="text-base font-medium tracking-[-0.02em]">
+                    <DialogTitle className="text-sm font-medium tracking-[-0.02em]">
                         Allocats & tips
                     </DialogTitle>
                     <DialogDescription className="mt-1 text-xs leading-6 text-muted-foreground">
@@ -380,7 +379,7 @@ function DiscoveryContent({
                         <span
                             aria-hidden="true"
                             className={
-                                "flex h-7 w-7 items-center justify-center rounded-lg bg-surface-3/60 dark:bg-surface-2 " +
+                                "flex h-5 w-5 items-center justify-center " +
                                 accent
                             }
                         >
@@ -388,12 +387,12 @@ function DiscoveryContent({
                         </span>
                         <h2
                             id="spotlight-heading"
-                            className="text-sm font-medium tracking-[-0.015em] text-foreground"
+                            className="text-xs font-medium tracking-[-0.01em] text-foreground"
                         >
                             Community spotlight
                         </h2>
                     </div>
-                    <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
                         People for your next project.
                     </p>
                 </div>
@@ -414,7 +413,7 @@ function DiscoveryContent({
                         <div
                             role="status"
                             aria-label="Loading community spotlights"
-                            className="min-h-[260px] px-4 py-4"
+                            className="min-h-[228px] px-4 py-4"
                         >
                             <Skeleton className="h-14 w-14 rounded-full" />
                             <Skeleton className="mt-4 h-4 w-36" />
@@ -450,7 +449,7 @@ function DiscoveryContent({
                                         <article
                                             aria-roledescription="slide"
                                             aria-label={`${index + 1} of ${profiles.length}`}
-                                            className="flex min-h-[260px] flex-col px-4 py-4"
+                                            className="flex min-h-[228px] flex-col px-4 py-4"
                                         >
                                             <div className="flex min-w-0 items-center gap-3">
                                                 <Avatar className="h-14 w-14 shrink-0">
@@ -461,7 +460,7 @@ function DiscoveryContent({
                                                     />
                                                     <AvatarFallback
                                                         className={
-                                                            "bg-brand-secondary-highlight/[0.08] text-base font-medium dark:bg-surface-3/65 " +
+                                                            "bg-surface-2 text-[0.8125rem] font-medium dark:bg-surface-3 " +
                                                             accent
                                                         }
                                                     >
@@ -471,17 +470,17 @@ function DiscoveryContent({
                                                 <div className="min-w-0">
                                                     <h3
                                                         title={current.name}
-                                                        className="line-clamp-2 break-words text-sm font-medium leading-6 text-foreground [overflow-wrap:anywhere]"
+                                                        className="line-clamp-2 break-words text-[0.8125rem] font-medium leading-5 text-foreground [overflow-wrap:anywhere]"
                                                     >
                                                         {current.name}
                                                     </h3>
-                                                    <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                                                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
                                                         {current.title}
                                                     </p>
                                                 </div>
                                             </div>
                                             {current.location && (
-                                                <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-5 text-muted-foreground">
+                                                <p className="mt-4 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
                                                     <MapPinIcon
                                                         size={12}
                                                         aria-hidden="true"
@@ -502,7 +501,7 @@ function DiscoveryContent({
                                                             <span
                                                                 key={skill}
                                                                 title={skill}
-                                                                className="inline-flex max-w-full items-center break-words rounded-md border border-border/35 bg-surface-2/35 px-2.5 py-1 text-[11px] font-medium leading-5 text-foreground [overflow-wrap:anywhere] dark:bg-surface-2/45"
+                                                                className="inline-flex max-w-full items-center break-words rounded-md border border-border/35 bg-surface-2 px-2 py-0.5 text-[0.6875rem] font-medium leading-5 text-foreground [overflow-wrap:anywhere] dark:bg-surface-2"
                                                             >
                                                                 {skill}
                                                             </span>
@@ -514,16 +513,11 @@ function DiscoveryContent({
                                                 <Link
                                                     to={`/allocats/${encodeURIComponent(current.id)}`}
                                                     className={
-                                                        "group flex min-h-10 w-full items-center justify-between gap-2 rounded-lg bg-card/80 px-3 text-xs font-medium text-brand-secondary-highlight transition-opacity hover:opacity-80 dark:bg-surface-2 dark:text-secondary motion-reduce:transition-none " +
+                                                        "group flex min-h-10 w-full items-center justify-between gap-2 rounded-lg bg-card px-3 text-xs font-medium text-brand-secondary-highlight transition-opacity hover:opacity-80 dark:bg-surface-2 dark:text-secondary motion-reduce:transition-none " +
                                                         focus
                                                     }
                                                 >
                                                     View profile
-                                                    <ArrowRightIcon
-                                                        size={13}
-                                                        aria-hidden="true"
-                                                        className="transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
-                                                    />
                                                 </Link>
                                             </div>
                                         </article>
@@ -534,7 +528,7 @@ function DiscoveryContent({
                                 <div className="flex items-center justify-between px-4 pb-3">
                                     <span
                                         aria-hidden="true"
-                                        className="text-[11px] tabular-nums text-muted-foreground"
+                                        className="text-xs tabular-nums text-muted-foreground"
                                     >
                                         {index + 1} / {profiles.length}
                                     </span>
@@ -567,7 +561,7 @@ function DiscoveryContent({
                         </>
                     ) : (
                         <div className="px-4 py-5">
-                            <p className="text-xs leading-6 text-muted-foreground">
+                            <p className="text-xs leading-5 text-muted-foreground">
                                 {failed
                                     ? "The community is taking a catnap. You can still explore Allocats in Discover."
                                     : "Your next collaborator could be just around the corner. Explore the community to find your fit."}
@@ -604,7 +598,7 @@ function DiscoveryContent({
                             <span
                                 aria-hidden="true"
                                 className={
-                                    "flex h-7 w-7 items-center justify-center rounded-lg bg-surface-3/60 dark:bg-surface-2 " +
+                                    "flex h-5 w-5 items-center justify-center " +
                                     accent
                                 }
                             >
@@ -612,7 +606,7 @@ function DiscoveryContent({
                             </span>
                             <h2
                                 id="daily-tip-heading"
-                                className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground"
+                                className="text-[0.625rem] font-medium uppercase tracking-[0.1em] text-muted-foreground"
                             >
                                 Daily tip
                             </h2>
@@ -638,17 +632,17 @@ function DiscoveryContent({
                         </button>
                     </div>
                     <div aria-live="polite" aria-atomic="true">
-                        <p className={"mt-4 text-[11px] font-medium " + accent}>
+                        <p className={"mt-3 text-[0.6875rem] font-medium " + accent}>
                             {tip.category}
                         </p>
-                        <h3 className="mt-2 text-sm font-medium leading-6 tracking-[-0.015em] text-foreground">
+                        <h3 className="mt-2 text-[0.8125rem] font-medium leading-5 tracking-[-0.01em] text-foreground">
                             {tip.title}
                         </h3>
-                        <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                        <p className="mt-2 text-xs leading-5 text-muted-foreground">
                             {tip.body}
                         </p>
                     </div>
-                    <div className="mt-4 flex items-center gap-2 text-[11px] text-muted-foreground/75">
+                    <div className="mt-3 flex items-center gap-2 text-[0.6875rem] text-muted-foreground/75">
                         <PawPrintIcon
                             size={11}
                             aria-hidden="true"

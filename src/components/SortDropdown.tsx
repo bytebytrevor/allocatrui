@@ -10,6 +10,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 export type SortDropdownOption<T extends string> = {
     value: T;
@@ -23,6 +24,7 @@ type Props<T extends string> = {
     options: readonly SortDropdownOption<T>[];
     label?: string;
     disabled?: boolean;
+    appearance?: "default" | "studio";
 };
 
 const FOCUS =
@@ -32,7 +34,7 @@ const TRIGGER = `inline-flex min-h-11 items-center justify-center gap-2 rounded-
 const MENU =
     "z-[150] rounded-xl border border-border/80 bg-popover p-1.5 text-popover-foreground shadow-[0_16px_45px_-18px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)]";
 const MENU_ITEM =
-    "min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs text-foreground outline-none focus:bg-surface-3/60";
+    "min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs text-foreground outline-none focus:bg-surface-3";
 
 /** The earlier Find Allocats sort presentation, shared without page-specific sorting. */
 export default function SortDropdown<T extends string>({
@@ -41,6 +43,7 @@ export default function SortDropdown<T extends string>({
     options,
     label = "Sort results",
     disabled = false,
+    appearance = "default",
 }: Props<T>) {
     const selected =
         options.find((option) => option.value === value) ?? options[0];
@@ -51,14 +54,14 @@ export default function SortDropdown<T extends string>({
                     type="button"
                     aria-label={`Sort results: ${selected?.label ?? "No options"}`}
                     disabled={disabled || options.length === 0}
-                    className={`${TRIGGER} min-h-10 max-w-[180px] gap-1.5 px-2.5 sm:max-w-none sm:px-3`}
+                    className={cn(`${TRIGGER} min-h-10 max-w-[180px] gap-1.5 px-2.5 sm:max-w-none sm:px-3`, appearance === "studio" && "min-h-10 rounded-lg border-border/60 px-3")}
                 >
                     <ArrowDownWideNarrowIcon
                         size={14}
                         aria-hidden="true"
                         className="shrink-0 text-muted-foreground"
                     />
-                    <span className="truncate text-[11px] font-medium">
+                    <span className={cn("truncate text-[11px] font-medium", appearance === "studio" && "text-xs")}>
                         {selected?.label ?? "Sort"}
                     </span>
                     <ChevronDownIcon
@@ -82,7 +85,7 @@ export default function SortDropdown<T extends string>({
                         key={option.value}
                         role="menuitemradio"
                         aria-checked={value === option.value}
-                        className={`${MENU_ITEM} ${value === option.value ? "bg-surface-2" : ""}`}
+                        className={cn(MENU_ITEM, value === option.value && "bg-surface-2", appearance === "studio" && "min-h-9 py-2")}
                         onSelect={() => onChange(option.value)}
                     >
                         <span className="min-w-0 flex-1">

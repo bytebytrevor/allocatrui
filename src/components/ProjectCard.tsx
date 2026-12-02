@@ -55,6 +55,7 @@ const MotionLink = motion.create(Link);
 type ViewProps = {
     project: Project;
     onProjectUpdated?: (project: Project) => void;
+    appearance?: "default" | "studio";
 };
 type ProjectDialogProps = {
     project: Project;
@@ -68,6 +69,7 @@ type ProjectMenuProps = {
     project: Project;
     onProjectUpdated: (project: Project) => void;
     header?: boolean;
+    studio?: boolean;
 };
 type ProjectStatusAppearance = {
     label: string;
@@ -123,79 +125,79 @@ type ProjectRatingsResponse =
 const projectCardSurface =
     "border-border/70 bg-card transition-[border-color,box-shadow] duration-200 hover:border-brand-secondary-highlight/25 hover:shadow-[0_10px_28px_-20px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)] focus-within:border-ring/40 dark:border-border/35 dark:hover:border-secondary/25 motion-reduce:transition-none";
 const projectIconSurface =
-    "bg-surface-3/65 text-foreground/55 ring-1 ring-inset ring-border/35 dark:bg-surface-2/80 dark:text-brand-secondary-highlight dark:ring-border";
+    "bg-surface-3 text-foreground/55 ring-1 ring-inset ring-border/35 dark:bg-surface-2 dark:text-brand-secondary-highlight dark:ring-border";
 const primaryActionButton =
-    "border border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground hover:border-brand-secondary-highlight/20 hover:bg-brand-secondary-highlight/90 hover:text-primary-foreground focus-visible:ring-1 focus-visible:ring-brand-secondary-highlight/20 dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground dark:hover:border-secondary/15 dark:hover:bg-secondary/90 dark:hover:text-secondary-foreground dark:focus-visible:ring-secondary/20";
+    "border border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground hover:border-brand-secondary-highlight/20 hover:bg-brand-secondary-highlight hover:text-primary-foreground focus-visible:ring-1 focus-visible:ring-brand-secondary-highlight/20 dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground dark:hover:border-secondary/15 dark:hover:bg-secondary dark:hover:text-secondary-foreground dark:focus-visible:ring-secondary/20";
 const secondaryActionButton =
-    "border-border/65 bg-surface-2/40 text-foreground/70 hover:border-border/85 hover:bg-surface-3/60 hover:text-foreground/90 dark:border-border dark:bg-surface-2/65 dark:text-foreground/75 dark:hover:bg-surface-3/70 dark:hover:text-foreground";
+    "border-border/65 bg-surface-2 text-foreground/70 hover:border-border/85 hover:bg-surface-3 hover:text-foreground/90 dark:border-border dark:bg-surface-2 dark:text-foreground/75 dark:hover:bg-surface-3 dark:hover:text-foreground";
 const ghostActionButton =
-    "text-muted-foreground hover:bg-surface-3/55 hover:text-foreground/90 dark:hover:bg-surface-3/65 dark:hover:text-foreground";
+    "text-muted-foreground hover:bg-surface-3 hover:text-foreground/90 dark:hover:bg-surface-3 dark:hover:text-foreground";
 const dialogSurface =
     "border-border/60 bg-card text-card-foreground shadow-none dark:border-border dark:bg-card";
 const dialogFooterSurface =
-    "border-t border-border/55 bg-surface-2/30 dark:border-border dark:bg-surface-2/55";
+    "border-t border-border/55 bg-surface-2 dark:border-border dark:bg-surface-2";
 const formControlSurface =
-    "border-border/65 bg-surface-2/40 text-foreground/85 shadow-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-border/80 hover:bg-surface-2/55 focus-visible:border-ring/25 focus-visible:bg-surface-1 focus-visible:ring-1 focus-visible:ring-ring/10 dark:border-border dark:bg-surface-2/65 dark:hover:bg-surface-3/60 dark:focus-visible:border-secondary/20 dark:focus-visible:bg-surface-2 dark:focus-visible:ring-secondary/[0.08]";
+    "border-border/65 bg-surface-2 text-foreground/85 shadow-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-border/80 hover:bg-surface-2 focus-visible:border-ring/25 focus-visible:bg-surface-1 focus-visible:ring-1 focus-visible:ring-ring/10 dark:border-border dark:bg-surface-2 dark:hover:bg-surface-3 dark:focus-visible:border-secondary/20 dark:focus-visible:bg-surface-2 dark:focus-visible:ring-secondary/[0.08]";
 const statusAppearance: Record<string, ProjectStatusAppearance> = {
     pending: {
         label: "Pending",
         dot: "bg-status-pending",
         text: "text-status-pending-foreground",
-        rail: "bg-status-pending/75",
+        rail: "bg-status-pending",
     },
     active: {
         label: "Active",
         dot: "bg-status-active",
         text: "text-status-active-foreground",
-        rail: "bg-status-active/80",
+        rail: "bg-status-active",
     },
     completionrequested: {
         label: "Awaiting confirmation",
         dot: "bg-status-pending",
         text: "text-status-pending-foreground",
-        rail: "bg-status-pending/75",
+        rail: "bg-status-pending",
     },
     onhold: {
         label: "On hold",
-        dot: "bg-muted-foreground/60",
+        dot: "bg-muted-foreground",
         text: "text-muted-foreground",
-        rail: "bg-muted-foreground/45",
+        rail: "bg-muted-foreground",
     },
     paused: {
         label: "Paused",
-        dot: "bg-muted-foreground/60",
+        dot: "bg-muted-foreground",
         text: "text-muted-foreground",
-        rail: "bg-muted-foreground/45",
+        rail: "bg-muted-foreground",
     },
     complete: {
         label: "Complete",
         dot: "bg-status-complete",
         text: "text-status-complete-foreground",
-        rail: "bg-status-complete/75",
+        rail: "bg-status-complete",
     },
     completed: {
         label: "Complete",
         dot: "bg-status-complete",
         text: "text-status-complete-foreground",
-        rail: "bg-status-complete/75",
+        rail: "bg-status-complete",
     },
     closed: {
         label: "Closed",
         dot: "bg-status-complete",
         text: "text-status-complete-foreground",
-        rail: "bg-status-complete/65",
+        rail: "bg-status-complete",
     },
     cancelled: {
         label: "Cancelled",
         dot: "bg-status-overdue",
         text: "text-status-overdue-foreground",
-        rail: "bg-status-overdue/70",
+        rail: "bg-status-overdue",
     },
     canceled: {
         label: "Cancelled",
         dot: "bg-status-overdue",
         text: "text-status-overdue-foreground",
-        rail: "bg-status-overdue/70",
+        rail: "bg-status-overdue",
     },
 };
 function normalizeStatus(status?: string) {
@@ -219,9 +221,9 @@ function getStatusAppearance(status?: string) {
     return (
         statusAppearance[normalizeStatus(status)] ?? {
             label: formatStatusLabel(status),
-            dot: "bg-muted-foreground/60",
+            dot: "bg-muted-foreground",
             text: "text-muted-foreground",
-            rail: "bg-muted-foreground/45",
+            rail: "bg-muted-foreground",
         }
     );
 }
@@ -376,7 +378,11 @@ function useSyncedProject(project: Project) {
     return [current, setCurrent] as const;
 }
 /* Card presentation */
-export function GridView({ project, onProjectUpdated }: ViewProps) {
+export function GridView({
+    project,
+    onProjectUpdated,
+    appearance = "default",
+}: ViewProps) {
     const [currentProject, setCurrentProject] = useSyncedProject(project);
     const progress = clampProgress(currentProject.progress);
     const category = getProjectCategoryContext(currentProject);
@@ -384,6 +390,13 @@ export function GridView({ project, onProjectUpdated }: ViewProps) {
         setCurrentProject(updatedProject);
         onProjectUpdated?.(updatedProject);
     }
+    if (appearance === "studio")
+        return (
+            <StudioProjectCard
+                project={currentProject}
+                onProjectUpdated={handleProjectUpdated}
+            />
+        );
     return (
         <motion.article
             layout="position"
@@ -452,7 +465,7 @@ export function GridView({ project, onProjectUpdated }: ViewProps) {
                     <Link
                         to={`/projects/${currentProject.id}`}
                         aria-label={`Open ${currentProject.title}`}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-3/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3/70 dark:hover:text-secondary motion-reduce:transition-none"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3 dark:hover:text-secondary motion-reduce:transition-none"
                     >
                         <ArrowRightIcon size={13} aria-hidden="true" />
                     </Link>
@@ -461,7 +474,11 @@ export function GridView({ project, onProjectUpdated }: ViewProps) {
         </motion.article>
     );
 }
-export function ListView({ project, onProjectUpdated }: ViewProps) {
+export function ListView({
+    project,
+    onProjectUpdated,
+    appearance = "default",
+}: ViewProps) {
     const [currentProject, setCurrentProject] = useSyncedProject(project);
     const progress = clampProgress(currentProject.progress);
     const category = getProjectCategoryContext(currentProject);
@@ -469,6 +486,14 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
         setCurrentProject(updatedProject);
         onProjectUpdated?.(updatedProject);
     }
+    if (appearance === "studio")
+        return (
+            <StudioProjectCard
+                project={currentProject}
+                onProjectUpdated={handleProjectUpdated}
+                list
+            />
+        );
     return (
         <motion.article
             layout="position"
@@ -484,7 +509,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                     mass: 0.8,
                 },
             }}
-            className="group relative min-w-0 border-t border-border/35 bg-transparent transition-colors duration-150 hover:bg-card/25 focus-within:bg-card/25 dark:hover:bg-surface-2/15 dark:focus-within:bg-surface-2/15 motion-reduce:transition-none"
+            className="group relative min-w-0 border-t border-border/35 bg-transparent transition-colors duration-150 hover:bg-card focus-within:bg-card dark:hover:bg-surface-2 dark:focus-within:bg-surface-2 motion-reduce:transition-none"
         >
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-4 pr-4 pl-3 sm:gap-4 sm:pr-5 md:hidden">
                 <span
@@ -512,7 +537,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                         <span className="shrink-0 text-[11px] font-medium tabular-nums text-foreground/70">
                             {progress}%
                         </span>
-                        <span className="h-0.5 w-0.5 shrink-0 rounded-full bg-muted-foreground/30" />
+                        <span className="h-0.5 w-0.5 shrink-0 rounded-full bg-muted-foreground" />
                         <span className="truncate text-[11px] text-muted-foreground/70">
                             {formatDate(currentProject.createdAt)}
                         </span>
@@ -524,7 +549,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                     <Link
                         to={`/projects/${currentProject.id}`}
                         aria-label={`Open ${currentProject.title}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3/60 hover:text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3/70 dark:hover:text-secondary motion-reduce:transition-none"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3 hover:text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3 dark:hover:text-secondary motion-reduce:transition-none"
                     >
                         <ArrowRightIcon size={11} aria-hidden="true" />
                     </Link>
@@ -591,7 +616,7 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
                     <Link
                         to={`/projects/${currentProject.id}`}
                         aria-label={`Open ${currentProject.title}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3/60 hover:text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3/70 dark:hover:text-secondary motion-reduce:transition-none"
+                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-3 hover:text-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:hover:bg-surface-3 dark:hover:text-secondary motion-reduce:transition-none"
                     >
                         <ArrowRightIcon size={12} aria-hidden="true" />
                     </Link>
@@ -605,12 +630,90 @@ export function ListView({ project, onProjectUpdated }: ViewProps) {
         </motion.article>
     );
 }
+// The Projects page opts into this presentation; existing card consumers and
+// all menu permissions, dialogs and update handlers keep their current behavior.
+function StudioProjectCard({
+    project,
+    onProjectUpdated,
+    list = false,
+}: {
+    project: Project;
+    onProjectUpdated: (project: Project) => void;
+    list?: boolean;
+}) {
+    const category = getProjectCategoryContext(project);
+    const progress = Math.round(clampProgress(project.progress));
+    const dueDate = parseProjectDate(project.dueDate);
+    return (
+        <motion.article
+            layout="position"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+            className={[
+                "group flex min-w-0 flex-col rounded-xl border border-border/60 bg-card p-4 transition-colors duration-150 hover:border-border focus-within:border-ring/50 motion-reduce:transition-none",
+                !list && "h-full min-h-[136px]",
+            ].filter(Boolean).join(" ")}
+        >
+            <div className="flex min-w-0 items-start gap-3">
+                <div className="min-w-0 flex-1">
+                    <Link
+                        to={`/projects/${project.id}`}
+                        className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35"
+                    >
+                        <span className="flex min-w-0 items-center gap-2">
+                            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
+                                {getProjectIcon(category.iconCategory, 14)}
+                            </span>
+                            <span className="min-w-0 break-words text-[0.5625rem] font-medium uppercase leading-4 tracking-[0.12em] text-muted-foreground">
+                                {category.label}
+                            </span>
+                        </span>
+                        <h3
+                            title={project.title}
+                            className="mt-2 line-clamp-2 break-words text-base font-medium leading-6 tracking-[-0.02em] text-foreground [overflow-wrap:anywhere]"
+                        >
+                            {project.title}
+                        </h3>
+                    </Link>
+                    <ProjectCompletionNotice project={project} compact readable />
+                </div>
+                <div className="-mr-1 -mt-1 shrink-0">
+                    <ProjectMenu
+                        project={project}
+                        onProjectUpdated={onProjectUpdated}
+                        header
+                        studio
+                    />
+                </div>
+            </div>
+            <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4 text-[0.6875rem] leading-4 text-muted-foreground">
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <CalendarDaysIcon size={12} aria-hidden="true" className="shrink-0" />
+                    {dueDate ? (
+                        <time dateTime={project.dueDate}>Due {formatDate(dueDate)}</time>
+                    ) : (
+                        <span>No due date</span>
+                    )}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-2">
+                    <ProjectStatusDot status={project.status} />
+                    <span aria-label={`${progress}% complete`} className="font-medium tabular-nums text-foreground/75">
+                        {progress}%
+                    </span>
+                </span>
+            </div>
+        </motion.article>
+    );
+}
 function ProjectCompletionNotice({
     project,
     compact = false,
+    readable = false,
 }: {
     project: Project;
     compact?: boolean;
+    readable?: boolean;
 }) {
     if (normalizeStatus(project.status) === "cancelled")
         return (
@@ -631,7 +734,7 @@ function ProjectCompletionNotice({
                 )}
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-status-pending" />
             </span>
-            <p className="min-w-0 text-[0.6rem] font-semibold text-status-pending-foreground">
+            <p className={readable ? "min-w-0 text-xs font-medium leading-5 text-status-pending-foreground" : "min-w-0 text-[0.6rem] font-semibold text-status-pending-foreground"}>
                 {isClientWork
                     ? "Awaiting client confirmation"
                     : "Action required · Completion requested"}
@@ -644,6 +747,7 @@ function ProjectMenu({
     project,
     onProjectUpdated,
     header = false,
+    studio = false,
 }: ProjectMenuProps) {
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [lifecycleAction, setLifecycleAction] = useState<
@@ -666,14 +770,14 @@ function ProjectMenu({
     const showManageRatings = canManageProjectRatings(project);
 
     const menuItemClass = [
-        "min-h-8 rounded-md px-2.5 py-1.5",
-        "gap-2 text-[0.7rem] font-medium",
+        studio ? "min-h-9 rounded-md px-3 py-2" : "min-h-8 rounded-md px-2.5 py-1.5",
+        studio ? "gap-2 text-xs font-medium" : "gap-2 text-[0.7rem] font-medium",
         "text-foreground/75",
 
-        "focus:bg-surface-3/60",
+        "focus:bg-surface-3",
         "focus:text-foreground",
 
-        "data-[highlighted]:bg-surface-3/60",
+        "data-[highlighted]:bg-surface-3",
         "data-[highlighted]:text-foreground",
 
         "dark:focus:bg-surface-2",
@@ -689,20 +793,20 @@ function ProjectMenu({
                         variant="ghost"
                         size="icon"
                         className={[
-                            "h-7 w-7 rounded-md shadow-none",
+                            studio ? "h-9 w-9 rounded-lg shadow-none" : "h-7 w-7 rounded-md shadow-none",
 
                             header
                                 ? [
                                       "text-muted-foreground/70",
 
-                                      "hover:bg-surface-3/55",
+                                      "hover:bg-surface-3",
                                       "hover:text-foreground/85",
 
-                                      "data-[state=open]:bg-surface-3/60",
+                                      "data-[state=open]:bg-surface-3",
                                       "data-[state=open]:text-foreground/85",
 
-                                      "dark:hover:bg-surface-3/65",
-                                      "dark:data-[state=open]:bg-surface-3/65",
+                                      "dark:hover:bg-surface-3",
+                                      "dark:data-[state=open]:bg-surface-3",
                                   ].join(" ")
                                 : ghostActionButton,
                         ].join(" ")}
@@ -750,10 +854,10 @@ function ProjectMenu({
 
                                     "text-status-pending-foreground",
 
-                                    "focus:bg-status-pending/[0.07]",
+                                    "focus:bg-surface-2",
                                     "focus:text-status-pending-foreground",
 
-                                    "data-[highlighted]:bg-status-pending/[0.07]",
+                                    "data-[highlighted]:bg-surface-2",
                                     "data-[highlighted]:text-status-pending-foreground",
                                 ].join(" ")}
                                 onSelect={() => setReviewCompletionOpen(true)}
@@ -812,10 +916,10 @@ function ProjectMenu({
 
                                             "text-status-overdue-foreground",
 
-                                            "focus:bg-status-overdue/[0.07]",
+                                            "focus:bg-surface-2",
                                             "focus:text-status-overdue-foreground",
 
-                                            "data-[highlighted]:bg-status-overdue/[0.07]",
+                                            "data-[highlighted]:bg-surface-2",
                                             "data-[highlighted]:text-status-overdue-foreground",
                                         ].join(" ")}
                                     >
@@ -850,10 +954,10 @@ function ProjectMenu({
 
                                     "text-status-complete-foreground",
 
-                                    "focus:bg-status-complete/[0.07]",
+                                    "focus:bg-surface-2",
                                     "focus:text-status-complete-foreground",
 
-                                    "data-[highlighted]:bg-status-complete/[0.07]",
+                                    "data-[highlighted]:bg-surface-2",
                                     "data-[highlighted]:text-status-complete-foreground",
                                 ].join(" ")}
                                 onSelect={() => setCompleteOpen(true)}
@@ -1000,7 +1104,7 @@ function RequestCompletionDialog({
                 )}
             >
                 <DialogHeader className="border-b border-border/55 px-6 pb-5 pt-6 text-left dark:border-border">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-complete/[0.08] text-status-complete-foreground">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-status-complete-foreground">
                         <CircleCheckBigIcon size={17} />
                     </span>
                     <DialogTitle className="mt-4 text-xl font-semibold tracking-[-0.025em]">
@@ -1021,7 +1125,7 @@ function RequestCompletionDialog({
                             Checking project tasks
                         </div>
                     ) : loadError ? (
-                        <div className="rounded-lg border border-status-overdue/15 bg-status-overdue/[0.045] p-4">
+                        <div className="rounded-lg border border-status-overdue/15 bg-surface-2 p-4">
                             <p className="text-sm font-semibold text-status-overdue-foreground">
                                 We couldn't check the project tasks.
                             </p>
@@ -1044,7 +1148,7 @@ function RequestCompletionDialog({
                             </Button>
                         </div>
                     ) : incompleteTasks.length > 0 ? (
-                        <div className="rounded-lg border border-status-pending/15 bg-status-pending/[0.045] p-4">
+                        <div className="rounded-lg border border-status-pending/15 bg-surface-2 p-4">
                             <div className="flex gap-3">
                                 <AlertTriangleIcon
                                     size={16}
@@ -1083,7 +1187,7 @@ function RequestCompletionDialog({
                             </div>
                         </div>
                     ) : tasks.length > 0 ? (
-                        <div className="rounded-lg border border-status-complete/15 bg-status-complete/[0.045] p-4">
+                        <div className="rounded-lg border border-status-complete/15 bg-surface-2 p-4">
                             <p className="text-sm font-semibold text-status-complete-foreground">
                                 All project tasks are complete.
                             </p>
@@ -1093,7 +1197,7 @@ function RequestCompletionDialog({
                             </p>
                         </div>
                     ) : (
-                        <div className="rounded-lg border border-border/50 bg-surface-2/45 p-4 dark:border-border dark:bg-surface-2/60">
+                        <div className="rounded-lg border border-border/50 bg-surface-2 p-4 dark:border-border dark:bg-surface-2">
                             <p className="text-sm font-semibold text-foreground/85">
                                 No tasks were created for this project.
                             </p>
@@ -1296,7 +1400,7 @@ function ReviewCompletionDialog({
                 ].join(" ")}
             >
                 <DialogHeader className="shrink-0 border-b border-border/55 px-6 pb-5 pt-6 text-left sm:px-7 dark:border-border">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-pending/[0.07] text-status-pending-foreground">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-status-pending-foreground">
                         <Clock3Icon size={17} />
                     </span>
                     <DialogTitle className="mt-4 text-xl font-semibold tracking-[-0.025em]">
@@ -1308,7 +1412,7 @@ function ReviewCompletionDialog({
                     </DialogDescription>
                 </DialogHeader>
                 <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-7">
-                    <div className="rounded-lg border border-border/50 bg-surface-2/45 p-4 dark:border-border dark:bg-surface-2/60">
+                    <div className="rounded-lg border border-border/50 bg-surface-2 p-4 dark:border-border dark:bg-surface-2">
                         <p className="text-sm font-semibold text-foreground/85">
                             {project.title}
                         </p>
@@ -1339,7 +1443,7 @@ function ReviewCompletionDialog({
                                 Loading project team
                             </div>
                         ) : members.length === 0 ? (
-                            <div className="mt-5 rounded-lg border border-border/50 bg-surface-2/45 p-4 dark:border-border dark:bg-surface-2/60">
+                            <div className="mt-5 rounded-lg border border-border/50 bg-surface-2 p-4 dark:border-border dark:bg-surface-2">
                                 <p className="text-sm font-semibold text-foreground/85">
                                     No accepted Allocats were found.
                                 </p>
@@ -1680,7 +1784,7 @@ function ManageRatingsDialog({
                 ].join(" ")}
             >
                 <DialogHeader className="shrink-0 border-b border-border/55 px-6 pb-5 pt-6 text-left sm:px-7 dark:border-border">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-pending/[0.07] text-status-pending-foreground">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-2 text-status-pending-foreground">
                         <StarIcon size={17} />
                     </span>
                     <DialogTitle className="mt-4 text-xl font-semibold tracking-[-0.025em]">
@@ -1693,7 +1797,7 @@ function ManageRatingsDialog({
                     </DialogDescription>
                 </DialogHeader>
                 <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-7">
-                    <div className="rounded-lg border border-border/50 bg-surface-2/45 p-4 dark:border-border dark:bg-surface-2/60">
+                    <div className="rounded-lg border border-border/50 bg-surface-2 p-4 dark:border-border dark:bg-surface-2">
                         <p className="text-sm font-semibold text-foreground/85">
                             {project.title}
                         </p>
@@ -1714,7 +1818,7 @@ function ManageRatingsDialog({
                             </div>
                         </div>
                     ) : membersError ? (
-                        <div className="mt-6 rounded-lg border border-status-overdue/15 bg-status-overdue/[0.04] p-4">
+                        <div className="mt-6 rounded-lg border border-status-overdue/15 bg-surface-2 p-4">
                             <p className="text-sm font-semibold text-status-overdue-foreground">
                                 Project team unavailable
                             </p>
@@ -1723,7 +1827,7 @@ function ManageRatingsDialog({
                             </p>
                         </div>
                     ) : ratingsError ? (
-                        <div className="mt-6 rounded-lg border border-status-overdue/15 bg-status-overdue/[0.04] p-4">
+                        <div className="mt-6 rounded-lg border border-status-overdue/15 bg-surface-2 p-4">
                             <p className="text-sm font-semibold text-status-overdue-foreground">
                                 Ratings unavailable
                             </p>
@@ -1736,7 +1840,7 @@ function ManageRatingsDialog({
                             </p>
                         </div>
                     ) : members.length === 0 ? (
-                        <div className="mt-6 rounded-lg border border-border/50 bg-surface-2/45 p-4 dark:border-border dark:bg-surface-2/60">
+                        <div className="mt-6 rounded-lg border border-border/50 bg-surface-2 p-4 dark:border-border dark:bg-surface-2">
                             <p className="text-sm font-semibold text-foreground/85">
                                 No accepted Allocats were found.
                             </p>
@@ -2107,7 +2211,7 @@ function EditProjectDialog({
                                     <Label className="text-xs font-semibold text-foreground/80">
                                         Category
                                     </Label>
-                                    <div className="flex h-10 items-center justify-between gap-3 rounded-lg border px-3.5 border-border/55 bg-surface-2/45 dark:border-border dark:bg-surface-2/65">
+                                    <div className="flex h-10 items-center justify-between gap-3 rounded-lg border px-3.5 border-border/55 bg-surface-2 dark:border-border dark:bg-surface-2">
                                         <span className="truncate text-sm font-medium text-foreground/75">
                                             {categoryLabel}
                                         </span>
@@ -2352,7 +2456,7 @@ function EditSkillsPicker({
     return (
         <div
             className={[
-                "overflow-hidden rounded-lg border border-border/60 bg-surface-2/40 transition-[background-color,border-color,box-shadow] focus-within:border-ring/25 focus-within:bg-surface-1 focus-within:ring-1 focus-within:ring-ring/10 dark:border-border dark:bg-surface-2/65 dark:focus-within:border-secondary/20 dark:focus-within:bg-surface-2 dark:focus-within:ring-secondary/[0.08]",
+                "overflow-hidden rounded-lg border border-border/60 bg-surface-2 transition-[background-color,border-color,box-shadow] focus-within:border-ring/25 focus-within:bg-surface-1 focus-within:ring-1 focus-within:ring-ring/10 dark:border-border dark:bg-surface-2 dark:focus-within:border-secondary/20 dark:focus-within:bg-surface-2 dark:focus-within:ring-secondary/[0.08]",
                 disabled ? "opacity-60" : "",
             ].join(" ")}
         >
@@ -2386,7 +2490,7 @@ function EditSkillsPicker({
                         {selectedSkills.map((skill) => (
                             <span
                                 key={skill.id}
-                                className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 border-border/55 bg-surface-1 text-[0.66rem] font-medium text-foreground/80 dark:border-border dark:bg-surface-3/45"
+                                className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 border-border/55 bg-surface-1 text-[0.66rem] font-medium text-foreground/80 dark:border-border dark:bg-surface-3"
                             >
                                 {skill.name}
                                 <button
@@ -2417,7 +2521,7 @@ function EditSkillsPicker({
                                     type="button"
                                     disabled={value.length >= 15}
                                     onClick={() => addSkill(skill.id)}
-                                    className="flex w-full items-center justify-between gap-4 rounded-md px-3 py-2 text-left transition-colors hover:bg-surface-3/60 dark:hover:bg-surface-3/70 disabled:pointer-events-none disabled:opacity-45"
+                                    className="flex w-full items-center justify-between gap-4 rounded-md px-3 py-2 text-left transition-colors hover:bg-surface-3 dark:hover:bg-surface-3 disabled:pointer-events-none disabled:opacity-45"
                                 >
                                     <div className="min-w-0">
                                         <p className="truncate text-xs font-medium text-foreground/80">
@@ -2427,7 +2531,7 @@ function EditSkillsPicker({
                                             {skill.category}
                                         </p>
                                     </div>
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-3/65 text-foreground/55 dark:bg-secondary/[0.07] dark:text-secondary">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-3 text-foreground/55 dark:bg-surface-2 dark:text-secondary">
                                         <CheckIcon size={11} />
                                     </span>
                                 </button>
@@ -2488,8 +2592,8 @@ function PriorityOption({
             className={[
                 "flex min-h-20 items-start justify-between gap-3 rounded-lg border p-4 text-left transition-[background-color,border-color] duration-150 disabled:cursor-not-allowed disabled:opacity-60",
                 selected
-                    ? "border-foreground/[0.09] bg-foreground/[0.035] dark:border-secondary/15 dark:bg-secondary/[0.035]"
-                    : "border-border/55 bg-surface-2/35 hover:border-border/75 hover:bg-surface-2/55 dark:border-border dark:bg-surface-2/60 dark:hover:bg-surface-3/60",
+                    ? "border-brand-secondary-highlight bg-card dark:border-secondary dark:bg-card"
+                    : "border-border/55 bg-surface-2 hover:border-border/75 hover:bg-surface-2 dark:border-border dark:bg-surface-2 dark:hover:bg-surface-3",
             ].join(" ")}
         >
             <div>
