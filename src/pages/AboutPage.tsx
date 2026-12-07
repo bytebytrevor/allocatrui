@@ -1,20 +1,19 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
-
 import { motion, useReducedMotion } from "framer-motion";
-
 import {
     ArrowRightIcon,
-    BadgeCheckIcon,
     BriefcaseBusinessIcon,
-    CheckCircle2Icon,
-    CircleCheckBigIcon,
     ClipboardCheckIcon,
     CompassIcon,
+    EyeIcon,
     FileTextIcon,
     HeartHandshakeIcon,
     LayoutDashboardIcon,
+    ListTodoIcon,
+    MessageSquareIcon,
     SearchIcon,
+    SendIcon,
     ShieldCheckIcon,
     SparklesIcon,
     TargetIcon,
@@ -23,84 +22,45 @@ import {
     ZapIcon,
     type LucideIcon,
 } from "lucide-react";
-
-import assets from "@/assets/assets";
+import computerPhone from "@/assets/computer-phone.svg";
 import { useAuth } from "@/auth/useAuth";
-
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { Button } from "@/components/ui/button";
-
-/* =========================================================
-   IMAGE
-========================================================= */
 
 const ABOUT_HERO_IMAGE =
     "https://images.pexels.com/photos/5691622/pexels-photo-5691622.jpeg";
-
-/* =========================================================
-   TYPES
-========================================================= */
-
 type Tone = "primary" | "success" | "pending" | "neutral";
 
-/* =========================================================
-   THEME
-========================================================= */
-
+/* Use the same page width, type and button palette as the public site. */
+const pageContainer = "mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8 xl:px-10";
+const sectionCopy =
+    "mt-6 max-w-lg text-base leading-[1.8] text-muted-foreground";
+const accent = "text-brand-secondary-highlight dark:text-brand-primary";
+const actionBase = [
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-transparent px-6 py-3 text-sm font-medium no-underline",
+    "transition-[background-color] duration-200 ease-out motion-reduce:transition-none",
+    "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+].join(" ");
 const primaryButton = [
-    "border border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground shadow-none",
-    "transition-opacity duration-150",
-    "hover:border-brand-secondary-highlight/15 hover:bg-brand-secondary-highlight hover:text-primary-foreground hover:opacity-90",
-    "focus-visible:ring-2 focus-visible:ring-brand-secondary-highlight/20 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground",
-    "dark:hover:border-secondary/10 dark:hover:bg-secondary dark:hover:text-secondary-foreground dark:hover:opacity-90",
-    "dark:focus-visible:ring-secondary/20",
+    "[--about-action-bg:var(--brand-secondary-highlight)] [--about-action-fg:var(--primary-foreground)]",
+    "dark:[--about-action-bg:var(--brand-primary)] dark:[--about-action-fg:var(--brand-charcoal)]",
+    "bg-[var(--about-action-bg)] text-[color:var(--about-action-fg)]",
+    "hover:bg-[color-mix(in_srgb,var(--about-action-bg)_95%,var(--background))]",
 ].join(" ");
-
 const secondaryButton = [
-    "border border-border/65 bg-surface-2/35 text-foreground/75 shadow-none",
-    "transition-opacity duration-150",
-    "hover:border-border/65 hover:bg-surface-2/35 hover:text-foreground/75 hover:opacity-75",
-    "focus-visible:ring-2 focus-visible:ring-brand-secondary-highlight/15 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "dark:border-border dark:bg-surface-2/65 dark:text-foreground/75",
-    "dark:hover:border-border dark:hover:bg-surface-2/65 dark:hover:text-foreground/75 dark:hover:opacity-75",
-    "dark:focus-visible:ring-secondary/15",
-].join(" ");
-
-const cardSurface = "border-border/55 bg-card dark:border-border dark:bg-card";
-
-const quietSurface =
-    "border-border/55 bg-surface-2/30 dark:border-border dark:bg-surface-2/55";
-
-const accentIconSurface = [
-    "bg-brand-secondary-highlight/[0.08] text-brand-secondary-highlight ring-1 ring-inset ring-brand-secondary-highlight/10",
-    "dark:bg-secondary/[0.07] dark:text-secondary dark:ring-secondary/10",
-].join(" ");
-
-const contrastSurface = [
-    "border-primary/20 bg-primary text-primary-foreground",
-    "dark:border-brand-secondary-highlight/25 dark:bg-brand-secondary dark:text-white",
+    "[--about-ghost-bg:color-mix(in_srgb,var(--surface-3)_96%,var(--foreground))] dark:[--about-ghost-bg:var(--surface-2)]",
+    "border-transparent bg-[var(--about-ghost-bg)] text-foreground",
+    "hover:bg-[color-mix(in_srgb,var(--about-ghost-bg)_96%,var(--foreground))]",
 ].join(" ");
 
 function toneIconClass(tone: Tone) {
-    switch (tone) {
-        case "success":
-            return "bg-status-complete/[0.09] text-status-complete-foreground";
-
-        case "pending":
-            return "bg-status-pending/[0.10] text-status-pending-foreground";
-
-        case "neutral":
-            return "bg-surface-3/70 text-muted-foreground dark:bg-surface-2";
-
-        default:
-            return accentIconSurface;
-    }
+    if (tone === "success") return "text-status-complete-foreground";
+    if (tone === "pending") return "text-status-pending-foreground";
+    return "text-muted-foreground";
 }
 
 /* =========================================================
-   DATA
+   CONTENT
 ========================================================= */
 
 const reasons: {
@@ -213,39 +173,41 @@ const values: {
     },
 ];
 
-/* =========================================================
-   PAGE
-========================================================= */
-
 function AboutPage() {
     const { user } = useAuth();
-
-    const postTaskHref = user ? "/projects/new" : "/register";
+    const postProjectHref = user ? "/projects/new" : "/register";
     const allocatHref = user?.isAllocat ? "/projects" : "/become-an-allocat";
     const allocatLabel = user?.isAllocat
         ? "View projects"
         : "Become an Allocat";
 
     return (
-        <>
+        <div className="min-w-0 bg-background text-foreground antialiased [font-family:var(--font-primary,inherit)]">
+            <a
+                href="#about-main"
+                className="fixed left-4 top-4 z-[200] -translate-y-[200%] rounded-lg bg-primary px-4 py-3 text-sm text-primary-foreground focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+                Skip to content
+            </a>
             <SiteHeader />
-
-            <main className="min-w-0 overflow-x-hidden bg-background text-foreground">
-                <HeroSection postTaskHref={postTaskHref} />
+            <main
+                id="about-main"
+                tabIndex={-1}
+                className="min-w-0 scroll-mt-20 focus:outline-none"
+            >
+                <HeroSection postProjectHref={postProjectHref} />
                 <WhySection />
                 <AllocatSection />
                 <RolesSection />
                 <JourneySection />
                 <ValuesSection />
-
                 <FinalCta
                     allocatHref={allocatHref}
                     allocatLabel={allocatLabel}
                 />
             </main>
-
             <SiteFooter />
-        </>
+        </div>
     );
 }
 
@@ -253,275 +215,121 @@ function AboutPage() {
    HERO
 ========================================================= */
 
-function HeroSection({ postTaskHref }: { postTaskHref: string }) {
+function HeroSection({ postProjectHref }: { postProjectHref: string }) {
     return (
-        <section className="border-b border-border/55 bg-background pb-16 pt-24 sm:pt-28 lg:pb-24 lg:pt-32">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 xl:gap-20">
-                    <Reveal>
-                        <SectionEyebrow>About Allocatr</SectionEyebrow>
-
-                        <h1 className="mt-5 max-w-[12ch] text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground/95 sm:text-5xl lg:text-[3.7rem]">
-                            Skilled work should be easier to{" "}
-                            <HeadlineAccent>make happen.</HeadlineAccent>
-                        </h1>
-
-                        <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-                            Allocatr helps people find the skills a job needs,
-                            bring the right professionals into the project and
-                            keep the work moving in one shared workspace.
-                        </p>
-
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                            <Button
-                                asChild
-                                variant="ghost"
-                                className={[
-                                    "h-11 rounded-lg px-6 text-xs font-semibold",
-                                    primaryButton,
-                                ].join(" ")}
-                            >
-                                <Link to="/allocats">
-                                    Find an Allocat
-                                    <ArrowRightIcon size={14} />
-                                </Link>
-                            </Button>
-
-                            <Button
-                                asChild
-                                variant="outline"
-                                className={[
-                                    "h-11 rounded-lg px-6 text-xs font-semibold",
-                                    secondaryButton,
-                                ].join(" ")}
-                            >
-                                <Link to={postTaskHref}>Start a project</Link>
-                            </Button>
-                        </div>
-
-                        <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3">
-                            <HeroFact>Find by skill</HeroFact>
-                            <HeroFact>Work in one place</HeroFact>
-                            <HeroFact>Review the outcome</HeroFact>
-                        </div>
-                    </Reveal>
-
-                    <Reveal delay={0.08}>
-                        <AboutHeroVisual />
-                    </Reveal>
-                </div>
+        <section
+            aria-labelledby="about-heading"
+            className="flex min-h-[calc(100svh-4rem)] items-center bg-background py-14 sm:py-20 lg:py-16"
+        >
+            <div
+                className={`${pageContainer} grid min-w-0 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14`}
+            >
+                <Reveal>
+                    <SectionEyebrow>About Allocatr</SectionEyebrow>
+                    <h1
+                        id="about-heading"
+                        className="mt-6 max-w-[13ch] text-[clamp(2.75rem,5.4vw,4.6rem)] font-medium leading-[1.05] tracking-[-0.06em]"
+                    >
+                        Skilled work should be easier to{" "}
+                        <HeadlineAccent>make happen.</HeadlineAccent>
+                    </h1>
+                    <p className="mt-6 max-w-lg text-base leading-[1.8] text-muted-foreground">
+                        Allocatr helps people find the skills a job needs, bring
+                        the right professionals into the project and keep the
+                        work moving in one shared workspace.
+                    </p>
+                    <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap">
+                        <ActionLink to="/discover">
+                            Find an Allocat
+                            <ArrowRightIcon size={16} aria-hidden="true" />
+                        </ActionLink>
+                        <ActionLink to={postProjectHref} secondary>
+                            Start a project
+                        </ActionLink>
+                    </div>
+                </Reveal>
+                <Reveal delay={0.08}>
+                    <div className="overflow-hidden rounded-xl border border-border/40 bg-surface-2 dark:border-border/50">
+                        <img
+                            src={ABOUT_HERO_IMAGE}
+                            alt="Skilled professional carrying out trade work"
+                            width={1200}
+                            height={900}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="aspect-[4/3] h-auto w-full object-cover"
+                        />
+                    </div>
+                </Reveal>
             </div>
         </section>
     );
 }
 
 /* =========================================================
-   HERO VISUAL
-========================================================= */
-
-function AboutHeroVisual() {
-    return (
-        <div className="min-w-0">
-            <div
-                className={[
-                    "overflow-hidden rounded-2xl border",
-                    cardSurface,
-                ].join(" ")}
-            >
-                <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
-                    <img
-                        src={ABOUT_HERO_IMAGE}
-                        alt="Skilled professional carrying out trade work"
-                        className="h-full w-full object-cover"
-                    />
-
-                    <div className="absolute left-4 top-4 rounded-lg border border-white/[0.18] bg-brand-charcoal/80 px-3 py-2 text-white">
-                        <p className="text-[0.5rem] font-semibold uppercase tracking-[0.14em] text-white/60">
-                            Built around the work
-                        </p>
-
-                        <div className="mt-1 flex items-center gap-2 text-xs font-semibold">
-                            <span className="h-1.5 w-5 rounded-full bg-secondary" />
-                            Skill to outcome
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-t border-border/55 p-5 sm:p-6">
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <p className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                                Project responsibility
-                            </p>
-
-                            <h2 className="mt-2 text-lg font-semibold tracking-[-0.025em] text-foreground">
-                                Clear roles from the start
-                            </h2>
-                        </div>
-
-                        <span
-                            className={[
-                                "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                                accentIconSurface,
-                            ].join(" ")}
-                        >
-                            <LayoutDashboardIcon size={15} />
-                        </span>
-                    </div>
-
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                        <HeroRole
-                            icon={UsersIcon}
-                            label="Client"
-                            value="Outcome & approval"
-                        />
-
-                        <HeroRole
-                            icon={WrenchIcon}
-                            label="Allocat"
-                            value="Execution & delivery"
-                        />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function HeroRole({
-    icon: Icon,
-    label,
-    value,
-}: {
-    icon: LucideIcon;
-    label: string;
-    value: string;
-}) {
-    return (
-        <div
-            className={[
-                "flex items-center gap-3 rounded-xl border px-3.5 py-3",
-                quietSurface,
-            ].join(" ")}
-        >
-            <span
-                className={[
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                    accentIconSurface,
-                ].join(" ")}
-            >
-                <Icon size={14} />
-            </span>
-
-            <div className="min-w-0">
-                <p className="text-[0.52rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    {label}
-                </p>
-
-                <p className="mt-0.5 truncate text-xs font-semibold text-foreground">
-                    {value}
-                </p>
-            </div>
-
-            <CheckCircle2Icon
-                size={13}
-                className="ml-auto shrink-0 text-status-complete-foreground"
-            />
-        </div>
-    );
-}
-
-/* =========================================================
-   WHY
+   WHY ALLOCATR EXISTS
 ========================================================= */
 
 function WhySection() {
     return (
-        <section className="border-b border-border/55 bg-surface-2/30 py-20 dark:bg-surface-2/35 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16 xl:gap-20">
-                    <div className="max-w-xl">
-                        <Reveal>
-                            <SectionEyebrow>Why Allocatr exists</SectionEyebrow>
-
-                            <SectionTitle>
-                                Finding someone should not feel like{" "}
-                                <HeadlineAccent>guesswork.</HeadlineAccent>
-                            </SectionTitle>
-
-                            <p className="mt-5 text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-                                People often know exactly what they need done
-                                but still struggle to find the right person. At
-                                the same time, capable professionals can
-                                struggle to reach the people who need their
-                                skills.
-                            </p>
-
-                            <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-                                Allocatr is designed to make that connection
-                                clearer and give the work somewhere structured
-                                to go once the match has been made.
-                            </p>
-                        </Reveal>
-                    </div>
-
-                    <div className="grid gap-4">
-                        {reasons.map((reason, index) => (
-                            <ReasonCard
-                                key={reason.number}
-                                reason={reason}
-                                index={index}
-                            />
-                        ))}
-                    </div>
-                </div>
+        <section
+            aria-labelledby="why-heading"
+            className="bg-surface-1 py-20 sm:py-24 lg:py-28"
+        >
+            <div
+                className={`${pageContainer} grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14`}
+            >
+                <Reveal>
+                    <SectionEyebrow>Why Allocatr exists</SectionEyebrow>
+                    <SectionTitle id="why-heading">
+                        Finding someone should not feel like{" "}
+                        <HeadlineAccent>guesswork.</HeadlineAccent>
+                    </SectionTitle>
+                    <p className={sectionCopy}>
+                        People often know exactly what they need done but still
+                        struggle to find the right person. At the same time,
+                        capable professionals can struggle to reach the people
+                        who need their skills.
+                    </p>
+                    <p className="mt-4 max-w-lg text-base leading-[1.8] text-muted-foreground">
+                        Allocatr is designed to make that connection clearer and
+                        give the work somewhere structured to go once the match
+                        has been made.
+                    </p>
+                </Reveal>
+                <ol className="min-w-0 space-y-7 lg:pt-1">
+                    {reasons.map((reason, index) => {
+                        const Icon = reason.icon;
+                        return (
+                            <li key={reason.number}>
+                                <Reveal
+                                    delay={index * 0.04}
+                                    className="grid min-w-0 grid-cols-[24px_minmax(0,1fr)] gap-4 sm:gap-5"
+                                >
+                                    <Icon
+                                        size={22}
+                                        strokeWidth={1.7}
+                                        aria-hidden="true"
+                                        className={`mt-1 ${accent}`}
+                                    />
+                                    <div className="min-w-0">
+                                        <span className="text-xs font-medium tabular-nums text-muted-foreground">
+                                            {reason.number}
+                                        </span>
+                                        <h3 className="mt-2 text-lg font-medium leading-snug tracking-[-0.025em] sm:text-xl">
+                                            {reason.title}
+                                        </h3>
+                                        <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
+                                            {reason.description}
+                                        </p>
+                                    </div>
+                                </Reveal>
+                            </li>
+                        );
+                    })}
+                </ol>
             </div>
         </section>
-    );
-}
-
-function ReasonCard({
-    reason,
-    index,
-}: {
-    reason: (typeof reasons)[number];
-    index: number;
-}) {
-    const Icon = reason.icon;
-
-    return (
-        <Reveal delay={index * 0.04}>
-            <article
-                className={["rounded-2xl border p-5 sm:p-6", cardSurface].join(
-                    " ",
-                )}
-            >
-                <div className="grid gap-5 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start">
-                    <span
-                        className={[
-                            "flex h-10 w-10 items-center justify-center rounded-lg",
-                            toneIconClass(reason.tone),
-                        ].join(" ")}
-                    >
-                        <Icon size={16} />
-                    </span>
-
-                    <div>
-                        <h3 className="text-lg font-semibold tracking-[-0.025em] text-foreground sm:text-xl">
-                            {reason.title}
-                        </h3>
-
-                        <p className="mt-2 max-w-xl text-sm leading-7 text-muted-foreground">
-                            {reason.description}
-                        </p>
-                    </div>
-
-                    <span className="text-[0.54rem] font-semibold tracking-[0.14em] text-muted-foreground/65">
-                        {reason.number}
-                    </span>
-                </div>
-            </article>
-        </Reveal>
     );
 }
 
@@ -531,56 +339,44 @@ function ReasonCard({
 
 function AllocatSection() {
     return (
-        <section className="bg-background py-20 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
+        <section
+            aria-labelledby="allocat-heading"
+            className="dark bg-background py-20 text-foreground [color-scheme:dark] sm:py-24 lg:py-28"
+        >
+            <div
+                className={`${pageContainer} grid items-start gap-10 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-16`}
+            >
                 <Reveal>
-                    <div
-                        className={[
-                            "rounded-2xl border p-6 sm:p-8 lg:p-10",
-                            contrastSurface,
-                        ].join(" ")}
+                    <SparklesIcon
+                        size={32}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                        className="text-brand-primary"
+                    />
+                    <div className="mt-6">
+                        <SectionEyebrow>What is an Allocat?</SectionEyebrow>
+                    </div>
+                </Reveal>
+                <Reveal delay={0.05}>
+                    <h2
+                        id="allocat-heading"
+                        className="max-w-3xl text-[clamp(2.125rem,3.7vw,3.25rem)] font-medium leading-[1.14] tracking-[-0.05em]"
                     >
-                        <div className="grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:items-center lg:gap-16">
-                            <div>
-                                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-                                    <SparklesIcon size={18} />
-                                </span>
-
-                                <p className="mt-6 text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-white/55">
-                                    What is an Allocat?
-                                </p>
-                            </div>
-
-                            <div>
-                                <h2 className="max-w-3xl text-3xl font-semibold leading-[1.03] tracking-[-0.04em] text-white sm:text-4xl lg:text-[2.75rem]">
-                                    A skilled professional who takes
-                                    responsibility for{" "}
-                                    <span className="text-secondary">
-                                        getting the work done.
-                                    </span>
-                                </h2>
-
-                                <p className="mt-5 max-w-3xl text-sm leading-7 text-white/65 sm:text-base sm:leading-8">
-                                    Allocats bring practical experience into
-                                    projects that need it. They are not simply
-                                    names in a directory. Once part of a
-                                    project, they take responsibility for
-                                    executing the work and moving the tasks
-                                    through to completion.
-                                </p>
-
-                                <Button
-                                    asChild
-                                    variant="ghost"
-                                    className="mt-7 h-10 rounded-lg border border-secondary/10 bg-secondary px-5 text-xs font-semibold text-secondary-foreground shadow-none transition-opacity duration-150 hover:bg-secondary hover:text-secondary-foreground hover:opacity-90"
-                                >
-                                    <Link to="/allocats">
-                                        Explore Allocats
-                                        <ArrowRightIcon size={14} />
-                                    </Link>
-                                </Button>
-                            </div>
-                        </div>
+                        A skilled professional who takes responsibility for{" "}
+                        <HeadlineAccent>getting the work done.</HeadlineAccent>
+                    </h2>
+                    <p className="mt-6 max-w-2xl text-base leading-[1.8] text-muted-foreground">
+                        Allocats bring practical experience into projects that
+                        need it. They are not simply names in a directory. Once
+                        part of a project, they take responsibility for
+                        executing the work and moving the tasks through to
+                        completion.
+                    </p>
+                    <div className="mt-8">
+                        <ActionLink to="/discover">
+                            Explore Allocats
+                            <ArrowRightIcon size={16} aria-hidden="true" />
+                        </ActionLink>
                     </div>
                 </Reveal>
             </div>
@@ -589,199 +385,141 @@ function AllocatSection() {
 }
 
 /* =========================================================
-   ROLES
+   SHARED PROJECT, CLEAR ROLES
 ========================================================= */
 
 function RolesSection() {
     return (
-        <section className="border-y border-border/55 bg-surface-2/30 py-20 dark:bg-surface-2/35 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
+        <section
+            aria-labelledby="roles-heading"
+            className="bg-surface-1 py-20 sm:py-24 lg:py-28"
+        >
+            <div className={pageContainer}>
                 <div className="mx-auto max-w-3xl text-center">
                     <SectionEyebrow center>One workspace</SectionEyebrow>
-
-                    <SectionTitle center>
-                        Two clear roles.{" "}
+                    <SectionTitle id="roles-heading" center>
+                        Two clear roles.
+                        <br />
                         <HeadlineAccent>One shared project.</HeadlineAccent>
                     </SectionTitle>
-
-                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                    <p className="mx-auto mt-6 max-w-2xl text-base leading-[1.8] text-muted-foreground">
                         Both sides can understand what is happening without
                         competing for control of the same work.
                     </p>
                 </div>
-
-                <div className="mt-12 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-                    <Reveal>
-                        <div
-                            className={[
-                                "h-full overflow-hidden rounded-2xl border p-4 sm:p-5",
-                                cardSurface,
-                            ].join(" ")}
-                        >
-                            <div className="flex h-full min-h-[420px] items-center justify-center rounded-xl bg-surface-2/40 p-5 dark:bg-surface-2/55 sm:p-8">
-                                <img
-                                    src={assets.computerPhone}
-                                    alt="Allocatr shared project workspace"
-                                    className="block h-auto w-full object-contain"
-                                />
-                            </div>
-                        </div>
+                <div className="mt-12 grid min-w-0 items-center gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
+                    <Reveal className="min-w-0">
+                        <img
+                            src={computerPhone}
+                            alt="Allocatr shared project workspace"
+                            loading="lazy"
+                            decoding="async"
+                            className="block h-auto w-full object-contain"
+                        />
                     </Reveal>
-
-                    <div className="grid gap-4">
-                        <RoleSummaryCard
+                    <div className="grid min-w-0 gap-5">
+                        <RoleSummary
                             eyebrow="For clients"
                             title="You own the outcome."
                             description="Clients create the project, choose who they work with, follow progress, comment and make the final decision on completion."
                             icon={UsersIcon}
                             points={[
-                                "See the project and its progress",
-                                "Comment and clarify requirements",
-                                "Review the finished outcome",
+                                {
+                                    label: "See the project and its progress",
+                                    icon: EyeIcon,
+                                },
+                                {
+                                    label: "Comment and clarify requirements",
+                                    icon: MessageSquareIcon,
+                                },
+                                {
+                                    label: "Review the finished outcome",
+                                    icon: ClipboardCheckIcon,
+                                },
                             ]}
                         />
-
-                        <RoleSummaryCard
+                        <RoleSummary
                             eyebrow="For Allocats"
                             title="You own the execution."
                             description="Allocats manage the operational work, move tasks through the project and submit the finished project for client review."
                             icon={BriefcaseBusinessIcon}
                             points={[
-                                "Manage the project task board",
-                                "Update and complete work",
-                                "Submit completed work for review",
+                                {
+                                    label: "Manage the project task board",
+                                    icon: ListTodoIcon,
+                                },
+                                {
+                                    label: "Update and complete work",
+                                    icon: WrenchIcon,
+                                },
+                                {
+                                    label: "Submit completed work for review",
+                                    icon: SendIcon,
+                                },
                             ]}
-                            contrast
                         />
                     </div>
                 </div>
-
-                <div className="mx-auto mt-7 flex max-w-2xl items-start justify-center gap-3 text-center">
-                    <span
-                        className={[
-                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                            accentIconSurface,
-                        ].join(" ")}
-                    >
-                        <LayoutDashboardIcon size={13} />
-                    </span>
-
-                    <p className="pt-1 text-xs leading-6 text-muted-foreground">
-                        The same project stays visible to both sides while the
-                        controls change according to each person’s
-                        responsibility.
-                    </p>
-                </div>
+                <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-7 text-muted-foreground">
+                    The same project stays visible to both sides while the
+                    controls change according to each person’s responsibility.
+                </p>
             </div>
         </section>
     );
 }
 
-function RoleSummaryCard({
+function RoleSummary({
     eyebrow,
     title,
     description,
     icon: Icon,
     points,
-    contrast = false,
 }: {
     eyebrow: string;
     title: string;
     description: string;
     icon: LucideIcon;
-    points: string[];
-    contrast?: boolean;
+    points: { label: string; icon: LucideIcon }[];
 }) {
     return (
         <Reveal>
-            <article
-                className={[
-                    "h-full rounded-2xl border p-6 sm:p-7",
-                    contrast ? contrastSurface : cardSurface,
-                ].join(" ")}
-            >
-                <div className="flex items-start justify-between gap-4">
-                    <span
-                        className={[
-                            "flex h-10 w-10 items-center justify-center rounded-lg",
-                            contrast
-                                ? "bg-secondary text-secondary-foreground"
-                                : accentIconSurface,
-                        ].join(" ")}
-                    >
-                        <Icon size={17} />
-                    </span>
-
-                    <span
-                        className={[
-                            "flex h-7 w-7 items-center justify-center rounded-lg",
-                            contrast
-                                ? "bg-white/[0.08] text-secondary"
-                                : "bg-status-complete/[0.08] text-status-complete-foreground",
-                        ].join(" ")}
-                    >
-                        <CircleCheckBigIcon size={13} />
-                    </span>
+            <article className="min-w-0 rounded-xl bg-background p-6 sm:p-7">
+                <div className="flex items-center justify-between gap-4">
+                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                        {eyebrow}
+                    </p>
+                    <Icon
+                        size={21}
+                        strokeWidth={1.7}
+                        aria-hidden="true"
+                        className={accent}
+                    />
                 </div>
-
-                <p
-                    className={[
-                        "mt-6 text-[0.52rem] font-semibold uppercase tracking-[0.15em]",
-                        contrast ? "text-white/55" : "text-muted-foreground",
-                    ].join(" ")}
-                >
-                    {eyebrow}
-                </p>
-
-                <h3
-                    className={[
-                        "mt-2 text-2xl font-semibold tracking-[-0.035em]",
-                        contrast ? "text-white" : "text-foreground",
-                    ].join(" ")}
-                >
+                <h3 className="mt-3 text-[1.375rem] font-medium leading-snug tracking-[-0.035em]">
                     {title}
                 </h3>
-
-                <p
-                    className={[
-                        "mt-4 text-sm leading-7",
-                        contrast ? "text-white/65" : "text-muted-foreground",
-                    ].join(" ")}
-                >
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
                     {description}
                 </p>
-
-                <div
-                    className={[
-                        "mt-6 space-y-3 border-t pt-5",
-                        contrast ? "border-white/[0.10]" : "border-border/50",
-                    ].join(" ")}
-                >
-                    {points.map((point) => (
-                        <div key={point} className="flex items-start gap-2.5">
-                            <CheckCircle2Icon
-                                size={14}
-                                className={[
-                                    "mt-0.5 shrink-0",
-                                    contrast
-                                        ? "text-secondary"
-                                        : "text-status-complete-foreground",
-                                ].join(" ")}
+                <ul className="mt-5 space-y-3">
+                    {points.map(({ label, icon: PointIcon }) => (
+                        <li
+                            key={label}
+                            className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-3"
+                        >
+                            <PointIcon
+                                size={18}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                                className="mt-1 text-muted-foreground"
                             />
-
-                            <span
-                                className={[
-                                    "text-xs leading-5",
-                                    contrast
-                                        ? "text-white/65"
-                                        : "text-muted-foreground",
-                                ].join(" ")}
-                            >
-                                {point}
+                            <span className="text-sm leading-6 text-foreground/85">
+                                {label}
                             </span>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
             </article>
         </Reveal>
     );
@@ -793,40 +531,40 @@ function RoleSummaryCard({
 
 function JourneySection() {
     return (
-        <section className="bg-background py-20 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16 xl:gap-20">
-                    <div className="max-w-xl">
-                        <SectionEyebrow>How the work moves</SectionEyebrow>
-
-                        <SectionTitle>
-                            From the first brief to{" "}
-                            <HeadlineAccent>final review.</HeadlineAccent>
-                        </SectionTitle>
-
-                        <p className="mt-5 text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-                            Allocatr gives the working relationship a clear path
-                            without making the platform more complicated than
-                            the job itself.
-                        </p>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {journey.map((step, index) => (
-                            <JourneyCard
-                                key={step.number}
-                                step={step}
-                                index={index}
-                            />
-                        ))}
-                    </div>
+        <section
+            aria-labelledby="journey-heading"
+            className="bg-background py-20 sm:py-24 lg:py-28"
+        >
+            <div
+                className={`${pageContainer} grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14`}
+            >
+                <div className="lg:sticky lg:top-28">
+                    <SectionEyebrow>How the work moves</SectionEyebrow>
+                    <SectionTitle id="journey-heading">
+                        From the first brief to{" "}
+                        <HeadlineAccent>final review.</HeadlineAccent>
+                    </SectionTitle>
+                    <p className={sectionCopy}>
+                        Allocatr gives the working relationship a clear path
+                        without making the platform more complicated than the
+                        job itself.
+                    </p>
                 </div>
+                <ol aria-label="The project journey" className="min-w-0">
+                    {journey.map((step, index) => (
+                        <JourneyStep
+                            key={step.number}
+                            step={step}
+                            index={index}
+                        />
+                    ))}
+                </ol>
             </div>
         </section>
     );
 }
 
-function JourneyCard({
+function JourneyStep({
     step,
     index,
 }: {
@@ -834,41 +572,41 @@ function JourneyCard({
     index: number;
 }) {
     const Icon = step.icon;
-
     return (
-        <Reveal delay={index * 0.04}>
-            <article
-                className={[
-                    "flex min-h-[250px] flex-col justify-between rounded-2xl border p-6",
-                    cardSurface,
-                ].join(" ")}
+        <li className="relative pb-6 last:pb-0 sm:pb-7">
+            {index < journey.length - 1 && (
+                <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-[21px] top-12 w-px bg-border"
+                />
+            )}
+            <span
+                aria-hidden="true"
+                className="absolute left-12 top-[21px] h-px w-3 bg-border sm:w-5"
+            />
+            <Reveal
+                delay={index * 0.025}
+                className="relative grid min-w-0 grid-cols-[44px_minmax(0,1fr)] gap-5 sm:gap-7"
             >
-                <div className="flex items-start justify-between gap-4">
-                    <span
-                        className={[
-                            "flex h-10 w-10 items-center justify-center rounded-lg",
-                            toneIconClass(step.tone),
-                        ].join(" ")}
-                    >
-                        <Icon size={16} />
-                    </span>
-
-                    <span className="text-[0.54rem] font-semibold tracking-[0.14em] text-muted-foreground/65">
+                <span
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 items-center justify-center rounded-lg bg-surface-2 ${toneIconClass(step.tone)}`}
+                >
+                    <Icon size={18} strokeWidth={1.6} />
+                </span>
+                <div className="min-w-0 rounded-xl border border-border/80 bg-surface-1 p-5 sm:p-6 dark:border-border">
+                    <p className="text-[0.6875rem] font-medium uppercase leading-5 tracking-[0.12em] tabular-nums text-muted-foreground">
                         {step.number}
-                    </span>
-                </div>
-
-                <div className="mt-12">
-                    <h3 className="text-lg font-semibold tracking-[-0.025em] text-foreground sm:text-xl">
+                    </p>
+                    <h3 className="mt-2.5 text-lg font-medium leading-snug tracking-[-0.025em] sm:text-xl">
                         {step.title}
                     </h3>
-
-                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    <p className="mt-2.5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-[0.9375rem]">
                         {step.description}
                     </p>
                 </div>
-            </article>
-        </Reveal>
+            </Reveal>
+        </li>
     );
 }
 
@@ -879,74 +617,40 @@ function JourneyCard({
 function ValuesSection() {
     return (
         <section
-            className={["border-y py-20 lg:py-28", contrastSurface].join(" ")}
+            aria-labelledby="values-heading"
+            className="bg-surface-1 py-20 sm:py-24 lg:py-28"
         >
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 xl:gap-20">
-                    <div>
-                        <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-                            <BadgeCheckIcon size={18} />
-                        </span>
-
-                        <ContrastEyebrow className="mt-6">
-                            What guides us
-                        </ContrastEyebrow>
-
-                        <h2 className="mt-4 max-w-xl text-3xl font-semibold leading-[1.03] tracking-[-0.04em] text-white sm:text-4xl lg:text-[2.75rem]">
-                            Simple principles for{" "}
-                            <span className="text-secondary">better work.</span>
-                        </h2>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {values.map((value, index) => (
-                            <ValueCard
-                                key={value.title}
-                                value={value}
-                                index={index}
-                            />
-                        ))}
-                    </div>
+            <div className={pageContainer}>
+                <SectionEyebrow>What guides us</SectionEyebrow>
+                <SectionTitle id="values-heading">
+                    Simple principles for{" "}
+                    <HeadlineAccent>better work.</HeadlineAccent>
+                </SectionTitle>
+                <div className="mt-10 grid min-w-0 gap-x-8 gap-y-9 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+                    {values.map((value, index) => {
+                        const Icon = value.icon;
+                        return (
+                            <Reveal key={value.title} delay={index * 0.04}>
+                                <article className="min-w-0">
+                                    <Icon
+                                        size={25}
+                                        strokeWidth={1.6}
+                                        aria-hidden="true"
+                                        className={accent}
+                                    />
+                                    <h3 className="mt-5 text-xl font-medium tracking-[-0.025em]">
+                                        {value.title}
+                                    </h3>
+                                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                                        {value.description}
+                                    </p>
+                                </article>
+                            </Reveal>
+                        );
+                    })}
                 </div>
             </div>
         </section>
-    );
-}
-
-function ValueCard({
-    value,
-    index,
-}: {
-    value: (typeof values)[number];
-    index: number;
-}) {
-    const Icon = value.icon;
-
-    return (
-        <Reveal delay={index * 0.04}>
-            <article className="min-h-[220px] rounded-2xl border border-white/[0.10] bg-white/[0.045] p-6">
-                <span
-                    className={[
-                        "flex h-10 w-10 items-center justify-center rounded-lg",
-                        value.tone === "success"
-                            ? "bg-status-complete/[0.14] text-status-complete"
-                            : value.tone === "pending"
-                              ? "bg-status-pending/[0.14] text-status-pending"
-                              : "bg-white/[0.08] text-secondary",
-                    ].join(" ")}
-                >
-                    <Icon size={16} />
-                </span>
-
-                <h3 className="mt-8 text-xl font-semibold tracking-[-0.025em] text-white">
-                    {value.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-white/65">
-                    {value.description}
-                </p>
-            </article>
-        </Reveal>
     );
 }
 
@@ -962,66 +666,46 @@ function FinalCta({
     allocatLabel: string;
 }) {
     return (
-        <section className="bg-background py-20 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <Reveal>
-                    <div className="grid gap-10 border-y border-border/55 py-12 lg:grid-cols-[1fr_auto] lg:items-end lg:py-14">
-                        <div className="max-w-3xl">
-                            <SectionEyebrow>
-                                Built for both sides
-                            </SectionEyebrow>
-
-                            <h2 className="mt-4 text-3xl font-semibold leading-[1.03] tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[2.75rem]">
-                                Need the skill?
-                                <span className="block">
-                                    Or{" "}
-                                    <HeadlineAccent>
-                                        have the skill?
-                                    </HeadlineAccent>
-                                </span>
-                            </h2>
-
-                            <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-                                Allocatr gives both sides a clearer place to
-                                connect and move meaningful work forward.
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                            <Button
-                                asChild
-                                variant="ghost"
-                                className={[
-                                    "h-11 rounded-lg px-6 text-xs font-semibold",
-                                    primaryButton,
-                                ].join(" ")}
-                            >
-                                <Link to="/allocats">
-                                    Find an Allocat
-                                    <ArrowRightIcon size={14} />
-                                </Link>
-                            </Button>
-
-                            <Button
-                                asChild
-                                variant="outline"
-                                className={[
-                                    "h-11 rounded-lg px-6 text-xs font-semibold",
-                                    secondaryButton,
-                                ].join(" ")}
-                            >
-                                <Link to={allocatHref}>{allocatLabel}</Link>
-                            </Button>
-                        </div>
+        <section
+            aria-labelledby="start-heading"
+            className="bg-background py-20 sm:py-24 lg:py-28"
+        >
+            <Reveal
+                className={`${pageContainer} grid items-start gap-6 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-16`}
+            >
+                <div>
+                    <SectionEyebrow>Built for both sides</SectionEyebrow>
+                </div>
+                <div>
+                    <h2
+                        id="start-heading"
+                        className="max-w-3xl text-[clamp(2.125rem,3.7vw,3.25rem)] font-medium leading-[1.14] tracking-[-0.05em]"
+                    >
+                        Need the skill?
+                        <br />
+                        Or <HeadlineAccent>have the skill?</HeadlineAccent>
+                    </h2>
+                    <p className="mt-6 max-w-2xl text-base leading-[1.8] text-muted-foreground">
+                        Allocatr gives both sides a clearer place to connect and
+                        move meaningful work forward.
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-3">
+                        <ActionLink to="/discover">
+                            Find an Allocat
+                            <ArrowRightIcon size={16} aria-hidden="true" />
+                        </ActionLink>
+                        <ActionLink to={allocatHref} secondary>
+                            {allocatLabel}
+                        </ActionLink>
                     </div>
-                </Reveal>
-            </div>
+                </div>
+            </Reveal>
         </section>
     );
 }
 
 /* =========================================================
-   MOTION
+   SHARED ELEMENTS
 ========================================================= */
 
 function Reveal({
@@ -1034,23 +718,22 @@ function Reveal({
     className?: string;
 }) {
     const reduceMotion = useReducedMotion();
-
     return (
         <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.16 }}
-            transition={{ duration: 0.45, delay, ease: "easeOut" }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{
+                duration: reduceMotion ? 0 : 0.45,
+                delay: reduceMotion ? 0 : delay,
+                ease: "easeOut",
+            }}
             className={className}
         >
             {children}
         </motion.div>
     );
 }
-
-/* =========================================================
-   SHARED
-========================================================= */
 
 function SectionEyebrow({
     children,
@@ -1060,53 +743,31 @@ function SectionEyebrow({
     center?: boolean;
 }) {
     return (
-        <div
-            className={[
-                "flex items-center gap-2.5",
-                center ? "justify-center" : "",
-            ].join(" ")}
+        <p
+            className={`flex items-center gap-3 text-xs font-medium uppercase leading-5 tracking-[0.14em] text-muted-foreground ${center ? "justify-center" : ""}`}
         >
-            <span className="h-1.5 w-6 rounded-full bg-brand-secondary-highlight dark:bg-secondary" />
-
-            <p className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                {children}
-            </p>
-        </div>
-    );
-}
-
-function ContrastEyebrow({
-    children,
-    className = "",
-}: {
-    children: ReactNode;
-    className?: string;
-}) {
-    return (
-        <div className={["flex items-center gap-2.5", className].join(" ")}>
-            <span className="h-1.5 w-6 rounded-full bg-secondary" />
-
-            <p className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-white/55">
-                {children}
-            </p>
-        </div>
+            <span
+                aria-hidden="true"
+                className="h-px w-6 shrink-0 bg-brand-secondary-highlight dark:bg-brand-primary"
+            />
+            {children}
+        </p>
     );
 }
 
 function SectionTitle({
     children,
+    id,
     center = false,
 }: {
     children: ReactNode;
+    id: string;
     center?: boolean;
 }) {
     return (
         <h2
-            className={[
-                "mt-4 max-w-4xl text-3xl font-semibold leading-[1.04] tracking-[-0.04em] text-foreground",
-                "sm:text-4xl lg:text-[2.75rem]",
-                center ? "mx-auto" : "",
-            ].join(" ")}
+            id={id}
+            className={`mt-5 max-w-3xl text-[clamp(2.125rem,3.7vw,3.25rem)] font-medium leading-[1.14] tracking-[-0.05em] ${center ? "mx-auto" : ""}`}
         >
             {children}
         </h2>
@@ -1115,22 +776,28 @@ function SectionTitle({
 
 function HeadlineAccent({ children }: { children: ReactNode }) {
     return (
-        <span className="text-brand-secondary-highlight dark:text-secondary">
+        <em className="font-normal italic text-brand-secondary-highlight [font-family:Georgia,serif] dark:text-brand-primary">
             {children}
-        </span>
+        </em>
     );
 }
 
-function HeroFact({ children }: { children: ReactNode }) {
+function ActionLink({
+    to,
+    children,
+    secondary = false,
+}: {
+    to: string;
+    children: ReactNode;
+    secondary?: boolean;
+}) {
     return (
-        <span className="inline-flex items-center gap-2 text-[0.62rem] font-medium text-muted-foreground">
-            <CheckCircle2Icon
-                size={12}
-                className="text-status-complete-foreground"
-            />
-
+        <Link
+            to={to}
+            className={`${actionBase} ${secondary ? secondaryButton : primaryButton}`}
+        >
             {children}
-        </span>
+        </Link>
     );
 }
 

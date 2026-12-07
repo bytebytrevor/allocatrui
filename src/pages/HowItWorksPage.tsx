@@ -1,105 +1,70 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
-
 import { motion, useReducedMotion } from "framer-motion";
-
 import {
-    ArrowRightIcon,
+    ArrowRightLeftIcon,
     BriefcaseBusinessIcon,
+    ChartNoAxesCombinedIcon,
     CheckCircle2Icon,
     ClipboardCheckIcon,
     EyeIcon,
     FileTextIcon,
+    FolderOpenIcon,
     LayoutDashboardIcon,
     ListTodoIcon,
     MessageSquareIcon,
-    PlayIcon,
     SendIcon,
     ShieldCheckIcon,
     UsersIcon,
     WrenchIcon,
     type LucideIcon,
 } from "lucide-react";
-
 import { useAuth } from "@/auth/useAuth";
-
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { Button } from "@/components/ui/button";
+import AllocatrVideoPlayer from "@/components/AllocatrVideoPlayer";
 
-/* =========================================================
-   VIDEOS
-========================================================= */
-
-const videos = {
-    overview: "",
-    workspace: "",
-    completion: "",
+type PreviewClip = { url: string; poster: string };
+// One temporary clip for every frame; replace individual training URLs below.
+// Source: https://mixkit.co/free-stock-video/business-people-at-work-meeting-4809/
+const placeholder: PreviewClip = {
+    url: "https://assets.mixkit.co/videos/4809/4809-720.mp4",
+    poster: "https://assets.mixkit.co/videos/4809/4809-thumb-720-0.jpg",
 };
-
-/* =========================================================
-   TYPES
-========================================================= */
-
+// Fill in the actual YouTube or direct video URLs here when ready.
+const videos = { overview: "", workspace: "", completion: "" };
 type StepTone = "primary" | "pending" | "success" | "neutral";
 
-/* =========================================================
-   THEME
-========================================================= */
-
+/* All colour values come from index.css. Shared components stay unchanged. */
+const pageContainer = "mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8 xl:px-10";
+const sectionCopy =
+    "mt-6 max-w-lg text-base leading-[1.8] text-muted-foreground";
+const actionBase = [
+    "inline-flex min-h-12 items-center justify-center rounded-lg border border-transparent px-6 py-3 text-sm font-medium no-underline",
+    "transition-[background-color] duration-200 ease-out motion-reduce:transition-none",
+    "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+].join(" ");
 const primaryButton = [
-    "border border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground shadow-none",
-    "transition-opacity duration-150",
-    "hover:border-brand-secondary-highlight/15 hover:bg-brand-secondary-highlight hover:text-primary-foreground hover:opacity-90",
-    "focus-visible:ring-2 focus-visible:ring-brand-secondary-highlight/20 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground",
-    "dark:hover:border-secondary/10 dark:hover:bg-secondary dark:hover:text-secondary-foreground dark:hover:opacity-90",
-    "dark:focus-visible:ring-secondary/20",
+    "[--how-action-bg:var(--brand-secondary-highlight)] [--how-action-fg:var(--primary-foreground)]",
+    "dark:[--how-action-bg:var(--brand-primary)] dark:[--how-action-fg:var(--brand-charcoal)]",
+    "bg-[var(--how-action-bg)] text-[color:var(--how-action-fg)]",
+    "hover:bg-[color-mix(in_srgb,var(--how-action-bg)_95%,var(--background))]",
 ].join(" ");
-
+// Keep the fill quiet but visible against this page's light and dark canvases.
 const secondaryButton = [
-    "border border-border/65 bg-surface-2/35 text-foreground/75 shadow-none",
-    "transition-opacity duration-150",
-    "hover:border-border/65 hover:bg-surface-2/35 hover:text-foreground/75 hover:opacity-75",
-    "focus-visible:ring-2 focus-visible:ring-brand-secondary-highlight/15 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "dark:border-border dark:bg-surface-2/65 dark:text-foreground/75",
-    "dark:hover:border-border dark:hover:bg-surface-2/65 dark:hover:text-foreground/75 dark:hover:opacity-75",
-    "dark:focus-visible:ring-secondary/15",
-].join(" ");
-
-const cardSurface = "border-border/55 bg-card dark:border-border dark:bg-card";
-
-const quietSurface =
-    "border-border/55 bg-surface-2/30 dark:border-border dark:bg-surface-2/55";
-
-const accentIconSurface = [
-    "bg-brand-secondary-highlight/[0.08] text-brand-secondary-highlight ring-1 ring-inset ring-brand-secondary-highlight/10",
-    "dark:bg-secondary/[0.07] dark:text-secondary dark:ring-secondary/10",
-].join(" ");
-
-const contrastSurface = [
-    "border-primary/20 bg-primary text-primary-foreground",
-    "dark:border-brand-secondary-highlight/25 dark:bg-brand-secondary dark:text-white",
+    "[--how-ghost-bg:color-mix(in_srgb,var(--surface-3)_96%,var(--foreground))] dark:[--how-ghost-bg:var(--surface-2)]",
+    "border-transparent bg-[var(--how-ghost-bg)] text-foreground",
+    "hover:bg-[color-mix(in_srgb,var(--how-ghost-bg)_96%,var(--foreground))]",
 ].join(" ");
 
 function toneIconClass(tone: StepTone) {
-    switch (tone) {
-        case "success":
-            return "bg-status-complete/[0.09] text-status-complete-foreground";
-
-        case "pending":
-            return "bg-status-pending/[0.10] text-status-pending-foreground";
-
-        case "neutral":
-            return "bg-surface-3/70 text-muted-foreground dark:bg-surface-2";
-
-        default:
-            return accentIconSurface;
-    }
+    if (tone === "success") return "text-status-complete-foreground";
+    if (tone === "pending") return "text-status-pending-foreground";
+    return "text-muted-foreground";
 }
 
 /* =========================================================
-   DATA
+   CONTENT
 ========================================================= */
 
 const processSteps: {
@@ -163,73 +128,84 @@ const videoGuides = [
         title: "Creating a new project",
         description:
             "Create the project, describe the work and add the information needed to begin.",
-        audience: "Clients",
         icon: FileTextIcon,
         url: "",
+        preview: placeholder,
     },
     {
         number: "02",
         title: "Finding the right Allocat",
         description:
             "Explore skilled professionals and find people whose experience matches the project.",
-        audience: "Clients",
         icon: UsersIcon,
         url: "",
+        preview: placeholder,
     },
     {
         number: "03",
         title: "Using the Project Manager",
         description:
             "Understand project information, people, progress and the shared workspace.",
-        audience: "Everyone",
         icon: LayoutDashboardIcon,
         url: "",
+        preview: placeholder,
     },
     {
         number: "04",
         title: "Working with the task board",
         description:
             "Create, update and move tasks while operational work is being carried out.",
-        audience: "Allocats",
         icon: ListTodoIcon,
         url: "",
+        preview: placeholder,
     },
     {
         number: "05",
         title: "Comments and project updates",
         description:
             "Keep project questions, clarification and progress updates connected to the work.",
-        audience: "Everyone",
         icon: MessageSquareIcon,
         url: "",
+        preview: placeholder,
     },
     {
         number: "06",
         title: "Submitting work for review",
         description:
             "Move completed work into the client's final review and confirmation process.",
-        audience: "Allocats",
         icon: SendIcon,
         url: "",
+        preview: placeholder,
     },
 ];
 
-const clientActions = [
-    "Create and manage project information",
-    "Invite and manage project relationships",
-    "See task status and overall progress",
-    "Open tasks and participate in discussion",
-    "Review submitted work",
-    "Confirm completion or request changes",
+type ResponsibilityAction = { label: string; icon: LucideIcon };
+
+const clientActions: ResponsibilityAction[] = [
+    { label: "Create and manage project information", icon: FileTextIcon },
+    { label: "Invite and manage project relationships", icon: UsersIcon },
+    {
+        label: "See task status and overall progress",
+        icon: ChartNoAxesCombinedIcon,
+    },
+    {
+        label: "Open tasks and participate in discussion",
+        icon: MessageSquareIcon,
+    },
+    { label: "Review submitted work", icon: EyeIcon },
+    {
+        label: "Confirm completion or request changes",
+        icon: ClipboardCheckIcon,
+    },
 ];
 
-const allocatActions = [
-    "Enter accepted project workspaces",
-    "Create and update project tasks",
-    "Move tasks through their workflow",
-    "Manage operational execution",
-    "Respond to project comments",
-    "Submit finished work for client review",
+const allocatActions: ResponsibilityAction[] = [
+    { label: "Enter accepted project workspaces", icon: FolderOpenIcon },
+    { label: "Create and update project tasks", icon: ListTodoIcon },
+    { label: "Move tasks through their workflow", icon: ArrowRightLeftIcon },
+    { label: "Manage operational execution", icon: WrenchIcon },
+    { label: "Respond to project comments", icon: MessageSquareIcon },
+    { label: "Submit finished work for client review", icon: SendIcon },
 ];
 
 const completionSteps: {
@@ -279,33 +255,38 @@ const completionSteps: {
 
 function HowItWorksPage() {
     const { user } = useAuth();
-
     const postProjectHref = user ? "/projects/new" : "/register";
-
     const allocatHref = user?.isAllocat ? "/projects" : "/become-an-allocat";
     const allocatLabel = user?.isAllocat ? "View my work" : "Become an Allocat";
 
     return (
-        <>
+        <div className="min-w-0 bg-background text-foreground antialiased [font-family:var(--font-primary,inherit)]">
+            <a
+                href="#how-it-works-main"
+                className="fixed left-4 top-4 z-[200] -translate-y-[200%] rounded-lg bg-primary px-4 py-3 text-sm text-primary-foreground focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+                Skip to content
+            </a>
             <SiteHeader />
-
-            <main className="min-w-0 overflow-x-hidden bg-background text-foreground">
+            <main
+                id="how-it-works-main"
+                tabIndex={-1}
+                className="min-w-0 scroll-mt-20 focus:outline-none"
+            >
                 <HeroSection postProjectHref={postProjectHref} />
                 <ProcessSection />
                 <GuidesSection />
                 <WorkspaceSection />
                 <ResponsibilitiesSection />
                 <CompletionSection />
-
                 <FinalCta
                     postProjectHref={postProjectHref}
                     allocatHref={allocatHref}
                     allocatLabel={allocatLabel}
                 />
             </main>
-
             <SiteFooter />
-        </>
+        </div>
     );
 }
 
@@ -315,57 +296,35 @@ function HowItWorksPage() {
 
 function HeroSection({ postProjectHref }: { postProjectHref: string }) {
     return (
-        <section className="border-b border-border/55 bg-background pb-16 pt-24 sm:pt-28 lg:pb-24 lg:pt-32">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 xl:gap-20">
+        <section
+            aria-labelledby="how-heading"
+            className="flex min-h-[calc(100svh-4rem)] items-center bg-background py-20 sm:py-24 lg:py-28"
+        >
+            <div className={pageContainer}>
+                <div className="grid min-w-0 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
                     <Reveal>
                         <SectionEyebrow>How Allocatr works</SectionEyebrow>
-
-                        <h1 className="mt-5 max-w-[12ch] text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground/95 sm:text-5xl lg:text-[3.7rem]">
+                        <h1
+                            id="how-heading"
+                            className="mt-6 max-w-[12ch] text-[clamp(3rem,8vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.065em] lg:text-[clamp(3.7rem,5.5vw,5.1rem)]"
+                        >
                             From project brief to{" "}
                             <HeadlineAccent>final approval.</HeadlineAccent>
                         </h1>
-
-                        <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                        <p className="mt-7 max-w-lg text-base leading-[1.8] text-muted-foreground">
                             Find the skills your project needs, bring the right
                             people into the work and keep everything connected
                             from creation through execution and completion.
                         </p>
-
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                            <Button
-                                asChild
-                                variant="ghost"
-                                className={[
-                                    "h-11 rounded-lg px-6 text-xs font-semibold",
-                                    primaryButton,
-                                ].join(" ")}
-                            >
-                                <Link to={postProjectHref}>
-                                    Start a project
-                                    <ArrowRightIcon size={14} />
-                                </Link>
-                            </Button>
-
-                            <Button
-                                asChild
-                                variant="outline"
-                                className={[
-                                    "h-11 rounded-lg px-6 text-xs font-semibold",
-                                    secondaryButton,
-                                ].join(" ")}
-                            >
-                                <Link to="/discover">Find an Allocat</Link>
-                            </Button>
-                        </div>
-
-                        <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3">
-                            <HeroFact>Find by project skill</HeroFact>
-                            <HeroFact>Shared project workspace</HeroFact>
-                            <HeroFact>Client confirmation</HeroFact>
+                        <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap">
+                            <ActionLink to={postProjectHref}>
+                                Start a project
+                            </ActionLink>
+                            <ActionLink to="/discover" secondary>
+                                Find an Allocat
+                            </ActionLink>
                         </div>
                     </Reveal>
-
                     <Reveal delay={0.08}>
                         <OverviewVideo />
                     </Reveal>
@@ -377,27 +336,17 @@ function HeroSection({ postProjectHref }: { postProjectHref: string }) {
 
 function OverviewVideo() {
     return (
-        <div
-            className={["overflow-hidden rounded-2xl border", cardSurface].join(
-                " ",
-            )}
-        >
-            <VideoCardHeader
-                label="Product overview"
-                icon={LayoutDashboardIcon}
-            />
-
-            <YouTubeVideo
+        <div className="min-w-0">
+            <VideoFrame
                 url={videos.overview}
+                preview={placeholder}
                 title="See the complete Allocatr workflow"
             />
-
-            <div className="border-t border-border/55 px-5 py-5 sm:px-6">
-                <h3 className="text-lg font-semibold tracking-[-0.025em] text-foreground">
+            <div className="pt-5">
+                <h2 className="text-xl font-medium tracking-[-0.035em]">
                     The complete workflow
-                </h3>
-
-                <p className="mt-2 max-w-xl text-sm leading-7 text-muted-foreground">
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
                     From creating the project and finding Allocats to managing
                     work and confirming the finished outcome.
                 </p>
@@ -412,43 +361,41 @@ function OverviewVideo() {
 
 function ProcessSection() {
     return (
-        <section className="border-b border-border/55 bg-card py-20 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="mx-auto max-w-3xl text-center">
-                    <SectionEyebrow center>The process</SectionEyebrow>
-
-                    <SectionTitle center>
-                        One project.{" "}
+        <section
+            id="the-process"
+            aria-labelledby="process-heading"
+            className="scroll-mt-24 bg-surface-1 py-20 sm:py-24 lg:py-28"
+        >
+            <div
+                className={`${pageContainer} grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14`}
+            >
+                <div className="lg:sticky lg:top-28">
+                    <SectionEyebrow>The process</SectionEyebrow>
+                    <h2
+                        id="process-heading"
+                        className="mt-5 max-w-lg text-[clamp(2rem,3.4vw,3rem)] font-medium leading-[1.15] tracking-[-0.05em]"
+                    >
+                        One project.
+                        <br />
                         <HeadlineAccent>One continuous path.</HeadlineAccent>
-                    </SectionTitle>
-
-                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                    </h2>
+                    <p className="mt-6 max-w-lg text-sm leading-7 text-muted-foreground sm:text-[0.9375rem]">
                         Finding the right person is one stage in a larger
                         workflow. Allocatr keeps the project structured from the
                         first brief to the final decision.
                     </p>
                 </div>
-
-                <ProcessTimeline />
+                <ol aria-label="Project workflow" className="min-w-0">
+                    {processSteps.map((step, index) => (
+                        <ProcessStep
+                            key={step.number}
+                            step={step}
+                            index={index}
+                        />
+                    ))}
+                </ol>
             </div>
         </section>
-    );
-}
-
-function ProcessTimeline() {
-    return (
-        <div className="relative mx-auto mt-14 max-w-5xl sm:mt-16">
-            <div
-                aria-hidden
-                className="absolute bottom-8 left-[21px] top-8 w-px bg-border/80 sm:left-[27px] lg:left-1/2 lg:-translate-x-1/2"
-            />
-
-            <div className="relative space-y-4 sm:space-y-5 lg:space-y-6">
-                {processSteps.map((step, index) => (
-                    <ProcessStep key={step.number} step={step} index={index} />
-                ))}
-            </div>
-        </div>
     );
 }
 
@@ -460,88 +407,42 @@ function ProcessStep({
     index: number;
 }) {
     const Icon = step.icon;
-    const isRight = index % 2 !== 0;
-
     return (
-        <Reveal delay={index * 0.04}>
-            <article
-                className={[
-                    "relative grid grid-cols-[44px_minmax(0,1fr)] gap-4",
-                    "sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-6",
-                    "lg:grid-cols-[1fr_76px_1fr] lg:gap-0",
-                ].join(" ")}
-            >
-                <div
-                    className={[
-                        "hidden lg:block",
-                        isRight ? "lg:col-start-1" : "lg:col-start-3",
-                    ].join(" ")}
+        <li className="relative pb-6 last:pb-0 sm:pb-7">
+            {index < processSteps.length - 1 && (
+                <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-[21px] top-12 w-px bg-border"
                 />
-
-                <div className="relative z-10 flex justify-center pt-6 lg:col-start-2 lg:row-start-1">
-                    <span
-                        className={[
-                            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
-                            "border-[5px] border-card dark:border-card",
-                            toneIconClass(step.tone),
-                        ].join(" ")}
-                    >
-                        <Icon size={16} />
-                    </span>
-                </div>
-
-                <div
-                    className={[
-                        "relative min-w-0 rounded-2xl border p-5 sm:p-6 lg:p-7",
-                        quietSurface,
-                        "lg:row-start-1",
-                        isRight ? "lg:col-start-3" : "lg:col-start-1",
-                    ].join(" ")}
+            )}
+            <span
+                aria-hidden="true"
+                className="absolute left-12 top-[21px] h-px w-3 bg-border sm:w-5"
+            />
+            <Reveal
+                delay={index * 0.025}
+                className="relative grid min-w-0 grid-cols-[44px_minmax(0,1fr)] gap-5 sm:gap-7"
+            >
+                <span
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 items-center justify-center rounded-lg bg-surface-2 ${toneIconClass(step.tone)}`}
                 >
-                    <ProcessConnector side={isRight ? "left" : "right"} />
-
-                    <div className="flex items-start justify-between gap-5">
-                        <div>
-                            <p className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                                {step.label}
-                            </p>
-
-                            <h3 className="mt-2 text-xl font-semibold tracking-[-0.025em] text-foreground sm:text-2xl">
-                                {step.title}
-                            </h3>
-                        </div>
-
-                        <span className="shrink-0 text-[0.56rem] font-semibold tracking-[0.14em] text-muted-foreground/65">
-                            {step.number}
-                        </span>
-                    </div>
-
-                    <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
+                    <Icon size={18} strokeWidth={1.6} />
+                </span>
+                <div className="min-w-0 rounded-xl border border-border/80 bg-surface-1 p-5 sm:p-6 dark:border-border">
+                    <p className="flex items-center gap-3 text-[0.6875rem] font-medium uppercase leading-5 tracking-[0.12em] text-muted-foreground">
+                        <span className="tabular-nums">{step.number}</span>
+                        <span>{step.label}</span>
+                    </p>
+                    <h3 className="mt-2.5 text-lg font-medium leading-snug tracking-[-0.025em] sm:text-xl">
+                        {step.title}
+                    </h3>
+                    <p className="mt-2.5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-[0.9375rem]">
                         {step.description}
                     </p>
-
-                    <div className="mt-5 flex items-center gap-2 border-t border-border/45 pt-4">
-                        <span className="h-1.5 w-6 rounded-full bg-brand-secondary-highlight dark:bg-secondary" />
-
-                        <span className="text-[0.52rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                            Project continues
-                        </span>
-                    </div>
                 </div>
-            </article>
-        </Reveal>
-    );
-}
-
-function ProcessConnector({ side }: { side: "left" | "right" }) {
-    return (
-        <span
-            aria-hidden
-            className={[
-                "absolute top-[48px] hidden h-px w-[38px] bg-border/80 lg:block",
-                side === "left" ? "-left-[38px]" : "-right-[38px]",
-            ].join(" ")}
-        />
+            </Reveal>
+        </li>
     );
 }
 
@@ -551,39 +452,36 @@ function ProcessConnector({ side }: { side: "left" | "right" }) {
 
 function GuidesSection() {
     return (
-        <section className="border-b border-border/55 bg-surface-2/30 py-20 dark:bg-surface-2/35 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
-                    <div className="lg:sticky lg:top-28 lg:self-start">
+        <section
+            aria-labelledby="guides-heading"
+            className="bg-background py-20 sm:py-24 lg:py-28"
+        >
+            <div className={pageContainer}>
+                <div className="grid items-end gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:gap-20">
+                    <div>
                         <SectionEyebrow>Quick video guides</SectionEyebrow>
-
-                        <SectionTitle>
-                            Learn exactly what{" "}
+                        <SectionTitle id="guides-heading">
+                            Learn exactly what
+                            <br />
                             <HeadlineAccent>you need.</HeadlineAccent>
                         </SectionTitle>
-
-                        <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                    </div>
+                    <div>
+                        <p className="max-w-lg text-base leading-[1.8] text-muted-foreground">
                             Short walkthroughs for specific parts of the
                             platform, so you do not have to watch the complete
                             product overview every time.
                         </p>
-
-                        <div className="mt-7 hidden flex-wrap gap-2 sm:flex">
-                            <GuideAudience>For clients</GuideAudience>
-                            <GuideAudience>For Allocats</GuideAudience>
-                            <GuideAudience>For everyone</GuideAudience>
-                        </div>
                     </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {videoGuides.map((guide, index) => (
-                            <VideoGuideCard
-                                key={guide.title}
-                                guide={guide}
-                                index={index}
-                            />
-                        ))}
-                    </div>
+                </div>
+                <div className="mt-12 grid min-w-0 gap-x-7 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+                    {videoGuides.map((guide, index) => (
+                        <VideoGuideCard
+                            key={guide.title}
+                            guide={guide}
+                            index={index}
+                        />
+                    ))}
                 </div>
             </div>
         </section>
@@ -597,85 +495,23 @@ function VideoGuideCard({
     guide: (typeof videoGuides)[number];
     index: number;
 }) {
-    const Icon = guide.icon;
-    const embedUrl = getYouTubeEmbedUrl(guide.url);
-
     return (
-        <Reveal delay={index * 0.035}>
-            <article
-                className={[
-                    "group min-w-0 overflow-hidden rounded-2xl border",
-                    cardSurface,
-                ].join(" ")}
-            >
-                <div className="relative aspect-video overflow-hidden bg-brand-charcoal">
-                    {embedUrl ? (
-                        <iframe
-                            src={embedUrl}
-                            title={guide.title}
-                            loading="lazy"
-                            className="h-full w-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                        />
-                    ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                                <PlayIcon size={16} fill="currentColor" />
-                            </span>
-                        </div>
-                    )}
-
-                    <span className="absolute left-3 top-3 rounded-lg border border-white/[0.12] bg-brand-charcoal/80 px-2.5 py-1.5 text-[0.52rem] font-semibold text-white">
-                        {guide.audience}
-                    </span>
-                </div>
-
-                <div className="p-5">
-                    <div className="flex items-start justify-between gap-4">
-                        <span
-                            className={[
-                                "flex h-9 w-9 items-center justify-center rounded-lg",
-                                accentIconSurface,
-                            ].join(" ")}
-                        >
-                            <Icon size={15} />
-                        </span>
-
-                        <span className="text-[0.5rem] font-semibold tracking-[0.14em] text-muted-foreground/65">
-                            {guide.number}
-                        </span>
-                    </div>
-
-                    <h3 className="mt-5 text-lg font-semibold leading-[1.1] tracking-[-0.025em] text-foreground">
-                        {guide.title}
-                    </h3>
-
-                    <p className="mt-3 text-xs leading-6 text-muted-foreground">
-                        {guide.description}
-                    </p>
-
-                    <p className="mt-5 text-[0.52rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                        {guide.url ? "Watch guide" : "Video coming soon"}
-                    </p>
-                </div>
+        <Reveal delay={index * 0.025} className="min-w-0">
+            <article className="min-w-0">
+                <VideoFrame
+                    url={guide.url}
+                    preview={guide.preview}
+                    title={guide.title}
+                    compact
+                />
+                <h3 className="mt-4 text-xl font-medium leading-snug tracking-[-0.035em]">
+                    {guide.title}
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    {guide.description}
+                </p>
             </article>
         </Reveal>
-    );
-}
-
-function GuideAudience({ children }: { children: ReactNode }) {
-    return (
-        <span
-            className={[
-                "inline-flex items-center gap-2 rounded-lg border px-3 py-2",
-                "text-[0.58rem] font-semibold text-muted-foreground",
-                quietSurface,
-            ].join(" ")}
-        >
-            <span className="h-1.5 w-1.5 rounded-sm bg-brand-secondary-highlight dark:bg-secondary" />
-            {children}
-        </span>
     );
 }
 
@@ -686,81 +522,82 @@ function GuideAudience({ children }: { children: ReactNode }) {
 function WorkspaceSection() {
     return (
         <section
-            className={["border-b py-20 lg:py-28", contrastSurface].join(" ")}
+            aria-labelledby="workspace-heading"
+            className="dark bg-surface-1 py-20 text-foreground [color-scheme:dark] sm:py-24 lg:py-28"
         >
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid gap-14 lg:grid-cols-[0.72fr_1.28fr] lg:items-center lg:gap-20">
-                    <div>
-                        <ContrastEyebrow>Project workspace</ContrastEyebrow>
-
-                        <h2 className="mt-5 max-w-xl text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-4xl lg:text-[2.75rem]">
-                            Everyone sees the work.{" "}
-                            <span className="text-secondary">
-                                Responsibilities stay clear.
-                            </span>
-                        </h2>
-
-                        <p className="mt-5 max-w-lg text-sm leading-7 text-white/65 sm:text-base sm:leading-8">
-                            Clients stay close to the project without becoming a
-                            second task manager. Allocats control execution
-                            while progress remains visible.
-                        </p>
-
-                        <div className="mt-8 space-y-3">
-                            <DarkFact
-                                icon={EyeIcon}
-                                text="Clients can follow task status, deadlines and project progress."
-                            />
-
-                            <DarkFact
-                                icon={MessageSquareIcon}
-                                text="Questions and updates remain connected to the project."
-                            />
-
-                            <DarkFact
-                                icon={ListTodoIcon}
-                                text="Allocats manage operational work through the task board."
-                            />
+            <div
+                className={`${pageContainer} grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16`}
+            >
+                <div>
+                    <SectionEyebrow>Project workspace</SectionEyebrow>
+                    <SectionTitle id="workspace-heading">
+                        Everyone sees the work.
+                        <br />
+                        <HeadlineAccent>
+                            Responsibilities stay clear.
+                        </HeadlineAccent>
+                    </SectionTitle>
+                    <p className={sectionCopy}>
+                        Clients stay close to the project without becoming a
+                        second task manager. Allocats control execution while
+                        progress remains visible.
+                    </p>
+                    <div className="mt-8 space-y-5">
+                        <WorkspaceFact
+                            icon={EyeIcon}
+                            text="Clients can follow task status, deadlines and project progress."
+                        />
+                        <WorkspaceFact
+                            icon={MessageSquareIcon}
+                            text="Questions and updates remain connected to the project."
+                        />
+                        <WorkspaceFact
+                            icon={ListTodoIcon}
+                            text="Allocats manage operational work through the task board."
+                        />
+                    </div>
+                </div>
+                <Reveal>
+                    <div className="min-w-0">
+                        <VideoFrame
+                            url={videos.workspace}
+                            preview={placeholder}
+                            title="Watch a project move through the workspace"
+                        />
+                        <div className="pt-5">
+                            <h3 className="text-xl font-medium leading-snug tracking-[-0.035em]">
+                                Watch a project move through the workspace
+                            </h3>
+                            <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                                See how tasks, people, comments and progress
+                                remain connected during execution.
+                            </p>
                         </div>
                     </div>
-
-                    <WorkspaceVideo />
-                </div>
+                </Reveal>
             </div>
         </section>
     );
 }
 
-function WorkspaceVideo() {
+function WorkspaceFact({
+    icon: Icon,
+    text,
+}: {
+    icon: LucideIcon;
+    text: string;
+}) {
     return (
-        <div className="overflow-hidden rounded-2xl border border-white/[0.12] bg-white/[0.04]">
-            <div className="flex items-center justify-between border-b border-white/[0.10] px-5 py-4 sm:px-6">
-                <div className="flex items-center gap-2.5">
-                    <span className="h-1.5 w-6 rounded-full bg-secondary" />
-
-                    <span className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-white/55">
-                        Workspace walkthrough
-                    </span>
-                </div>
-
-                <LayoutDashboardIcon size={14} className="text-white/45" />
-            </div>
-
-            <YouTubeVideo
-                url={videos.workspace}
-                title="Watch a project move through the workspace"
+        <div className="flex items-start gap-3.5">
+            <Icon
+                size={18}
+                strokeWidth={1.6}
+                aria-hidden="true"
+                className="mt-1.5 shrink-0 text-muted-foreground"
             />
-
-            <div className="border-t border-white/[0.10] px-5 py-5 sm:px-6">
-                <h3 className="text-lg font-semibold tracking-[-0.025em] text-white">
-                    Watch a project move through the workspace
-                </h3>
-
-                <p className="mt-2 max-w-xl text-sm leading-7 text-white/60">
-                    See how tasks, people, comments and progress remain
-                    connected during execution.
-                </p>
-            </div>
+            <p className="text-base leading-[1.8] text-muted-foreground">
+                {text}
+            </p>
         </div>
     );
 }
@@ -771,30 +608,26 @@ function WorkspaceVideo() {
 
 function ResponsibilitiesSection() {
     return (
-        <section className="border-b border-border/55 bg-card py-20 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
+        <section
+            aria-labelledby="roles-heading"
+            className="py-20 sm:py-24 lg:py-28"
+        >
+            <div className={pageContainer}>
                 <div className="mx-auto max-w-3xl text-center">
                     <SectionEyebrow center>
                         Clear responsibilities
                     </SectionEyebrow>
-
-                    <SectionTitle center>
-                        Same project.{" "}
+                    <SectionTitle id="roles-heading" center>
+                        Same project.
+                        <br />
                         <HeadlineAccent>Different controls.</HeadlineAccent>
                     </SectionTitle>
-
-                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                    <p className={`${sectionCopy} mx-auto max-w-2xl`}>
                         Both sides work from the same project, while permissions
                         and operational controls follow each person's role.
                     </p>
                 </div>
-
-                <div
-                    className={[
-                        "mt-12 overflow-hidden rounded-2xl border lg:grid lg:grid-cols-2",
-                        cardSurface,
-                    ].join(" ")}
-                >
+                <div className="mt-10 grid min-w-0 gap-6 sm:mt-12 md:grid-cols-2 md:gap-x-6 md:gap-y-0">
                     <ResponsibilityPanel
                         eyebrow="Client"
                         title="Own the outcome."
@@ -802,28 +635,22 @@ function ResponsibilitiesSection() {
                         icon={UsersIcon}
                         actions={clientActions}
                     />
-
                     <ResponsibilityPanel
                         eyebrow="Allocat"
                         title="Own the execution."
                         description="Manage operational work and move the project through its task workflow."
                         icon={BriefcaseBusinessIcon}
                         actions={allocatActions}
-                        allocat
                     />
                 </div>
-
-                <div className="mx-auto mt-7 flex max-w-2xl items-start justify-center gap-3 text-center">
-                    <span
-                        className={[
-                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                            accentIconSurface,
-                        ].join(" ")}
-                    >
-                        <ShieldCheckIcon size={13} />
-                    </span>
-
-                    <p className="pt-1 text-xs leading-6 text-muted-foreground">
+                <div className="mt-5 flex max-w-3xl items-start gap-3">
+                    <ShieldCheckIcon
+                        size={18}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        className="mt-1 shrink-0 text-muted-foreground"
+                    />
+                    <p className="text-sm leading-7 text-muted-foreground">
                         The project remains shared while control stays with the
                         person responsible for that part of the work.
                     </p>
@@ -839,63 +666,45 @@ function ResponsibilityPanel({
     description,
     icon: Icon,
     actions,
-    allocat = false,
 }: {
     eyebrow: string;
     title: string;
     description: string;
     icon: LucideIcon;
-    actions: string[];
-    allocat?: boolean;
+    actions: ResponsibilityAction[];
 }) {
     return (
-        <article
-            className={[
-                "relative p-6 sm:p-8 lg:p-10",
-                allocat
-                    ? "border-t border-border/55 bg-surface-2/30 dark:bg-surface-2/45 lg:border-l lg:border-t-0"
-                    : "bg-card",
-            ].join(" ")}
-        >
-            <div className="flex items-center justify-between">
-                <span
-                    className={[
-                        "flex h-10 w-10 items-center justify-center rounded-lg",
-                        accentIconSurface,
-                    ].join(" ")}
-                >
-                    <Icon size={17} />
-                </span>
-
-                <span className="text-[0.52rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <article className="min-w-0 rounded-xl bg-surface-1 p-6 sm:p-8 md:row-span-4 md:grid md:grid-rows-subgrid lg:p-10">
+            <div className="flex items-center gap-3 text-muted-foreground">
+                <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
+                <p className="text-xs font-medium uppercase tracking-[0.12em]">
                     {eyebrow}
-                </span>
+                </p>
             </div>
-
-            <h3 className="mt-7 text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
+            <h3 className="mt-5 text-[1.75rem] font-medium leading-tight tracking-[-0.04em] sm:text-3xl">
                 {title}
             </h3>
-
-            <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
+            <p className="mt-4 max-w-md text-base leading-[1.8] text-muted-foreground">
                 {description}
             </p>
-
-            <div className="mt-7 border-t border-border/50 pt-6">
-                <div className="grid gap-3">
-                    {actions.map((action) => (
-                        <div key={action} className="flex items-start gap-3">
-                            <CheckCircle2Icon
-                                size={14}
-                                className="mt-1 shrink-0 text-status-complete-foreground"
-                            />
-
-                            <span className="text-sm leading-6 text-muted-foreground">
-                                {action}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <ul className="mt-7 space-y-4">
+                {actions.map(({ label, icon: ActionIcon }) => (
+                    <li
+                        key={label}
+                        className="grid min-w-0 grid-cols-[18px_minmax(0,1fr)] items-start gap-3"
+                    >
+                        <ActionIcon
+                            size={18}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
+                            className="mt-[3px] text-muted-foreground"
+                        />
+                        <span className="text-sm leading-6 text-foreground/85">
+                            {label}
+                        </span>
+                    </li>
+                ))}
+            </ul>
         </article>
     );
 }
@@ -906,30 +715,48 @@ function ResponsibilityPanel({
 
 function CompletionSection() {
     return (
-        <section className="border-b border-border/55 bg-surface-2/30 py-20 dark:bg-surface-2/35 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
-                <div className="grid gap-14 lg:grid-cols-[0.76fr_1.24fr] lg:items-center lg:gap-20">
+        <section
+            aria-labelledby="completion-heading"
+            className="bg-surface-1 py-20 sm:py-24 lg:py-28"
+        >
+            <div className={pageContainer}>
+                <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
                     <div>
                         <SectionEyebrow>Finishing the project</SectionEyebrow>
-
-                        <SectionTitle>
-                            Tasks finished.{" "}
+                        <SectionTitle id="completion-heading">
+                            Tasks finished.
+                            <br />
                             <HeadlineAccent>
                                 The outcome still needs approval.
                             </HeadlineAccent>
                         </SectionTitle>
-
-                        <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                        <p className={sectionCopy}>
                             Completing the final task does not automatically
                             close the project. The Allocat submits the finished
                             work and the client makes the final decision.
                         </p>
-
-                        <CompletionSteps />
                     </div>
-
-                    <CompletionVideo />
+                    <Reveal>
+                        <div className="min-w-0">
+                            <VideoFrame
+                                url={videos.completion}
+                                preview={placeholder}
+                                title="See how work moves into client review"
+                            />
+                            <div className="pt-5">
+                                <h3 className="text-xl font-medium leading-snug tracking-[-0.035em]">
+                                    From completed tasks to confirmed project
+                                </h3>
+                                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                                    See how finished work is submitted and how
+                                    the client makes the final completion
+                                    decision.
+                                </p>
+                            </div>
+                        </div>
+                    </Reveal>
                 </div>
+                <CompletionSteps />
             </div>
         </section>
     );
@@ -937,74 +764,35 @@ function CompletionSection() {
 
 function CompletionSteps() {
     return (
-        <div className="mt-8 border-y border-border/55">
-            {completionSteps.map((step, index) => {
+        <ol
+            aria-label="Project completion steps"
+            className="mt-10 grid list-none border-y border-border/60 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4"
+        >
+            {completionSteps.map((step) => {
                 const Icon = step.icon;
-
                 return (
-                    <Reveal key={step.number} delay={index * 0.04}>
-                        <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-4 border-b border-border/55 py-5 last:border-b-0">
-                            <span
-                                className={[
-                                    "flex h-9 w-9 items-center justify-center rounded-lg",
-                                    toneIconClass(step.tone),
-                                ].join(" ")}
-                            >
-                                <Icon size={14} />
-                            </span>
-
-                            <div>
-                                <div className="flex items-center gap-3">
-                                    <span className="text-[0.5rem] font-semibold tracking-[0.12em] text-muted-foreground/65">
-                                        {step.number}
-                                    </span>
-
-                                    <h3 className="text-sm font-semibold text-foreground">
-                                        {step.title}
-                                    </h3>
-                                </div>
-
-                                <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-                                    {step.description}
-                                </p>
-                            </div>
+                    <li
+                        key={step.number}
+                        className="grid min-w-0 grid-cols-[28px_minmax(0,1fr)] items-start gap-3 border-b border-border/60 py-5 last:border-b-0 sm:border-b-0 sm:p-5 sm:odd:border-r sm:[&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0 lg:[&:not(:last-child)]:border-r"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className={`flex h-7 w-7 items-center justify-center rounded-md bg-surface-2 ${toneIconClass(step.tone)}`}
+                        >
+                            <Icon size={16} strokeWidth={1.6} />
+                        </span>
+                        <div className="min-w-0">
+                            <h3 className="text-sm font-medium leading-6">
+                                {step.title}
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
+                                {step.description}
+                            </p>
                         </div>
-                    </Reveal>
+                    </li>
                 );
             })}
-        </div>
-    );
-}
-
-function CompletionVideo() {
-    return (
-        <div
-            className={["overflow-hidden rounded-2xl border", cardSurface].join(
-                " ",
-            )}
-        >
-            <VideoCardHeader
-                label="Completion walkthrough"
-                icon={ClipboardCheckIcon}
-                tone="success"
-            />
-
-            <YouTubeVideo
-                url={videos.completion}
-                title="See how work moves into client review"
-            />
-
-            <div className="border-t border-border/55 px-5 py-5 sm:px-6">
-                <h3 className="text-lg font-semibold tracking-[-0.025em] text-foreground">
-                    From completed tasks to confirmed project
-                </h3>
-
-                <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                    See how finished work is submitted and how the client makes
-                    the final completion decision.
-                </p>
-            </div>
-        </div>
+        </ol>
     );
 }
 
@@ -1022,52 +810,31 @@ function FinalCta({
     allocatLabel: string;
 }) {
     return (
-        <section className="bg-background py-20 lg:py-28">
-            <div className="container mx-auto px-4 sm:px-6 md:px-8">
+        <section
+            aria-labelledby="start-heading"
+            className="py-20 sm:py-24 lg:py-28"
+        >
+            <div className={pageContainer}>
                 <div className="mx-auto max-w-4xl text-center">
                     <SectionEyebrow center>Ready to start?</SectionEyebrow>
-
-                    <h2 className="mx-auto mt-5 max-w-[15ch] text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[3rem]">
+                    <h2
+                        id="start-heading"
+                        className="mx-auto mt-6 max-w-[17ch] text-[clamp(2.75rem,6.8vw,5rem)] font-medium leading-[1.05] tracking-[-0.06em]"
+                    >
                         Bring the right people into{" "}
                         <HeadlineAccent>the right work.</HeadlineAccent>
                     </h2>
-
-                    <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
+                    <p className="mx-auto mt-6 max-w-xl text-base leading-[1.8] text-muted-foreground">
                         Start with the project, find the skills it needs and
                         keep the work moving in one place.
                     </p>
-
-                    <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                        <Button
-                            asChild
-                            variant="ghost"
-                            className={[
-                                "h-11 rounded-lg px-6 text-xs font-semibold",
-                                primaryButton,
-                            ].join(" ")}
-                        >
-                            <Link to={postProjectHref}>
-                                Start a project
-                                <ArrowRightIcon size={14} />
-                            </Link>
-                        </Button>
-
-                        <Button
-                            asChild
-                            variant="outline"
-                            className={[
-                                "h-11 rounded-lg px-6 text-xs font-semibold",
-                                secondaryButton,
-                            ].join(" ")}
-                        >
-                            <Link to={allocatHref}>{allocatLabel}</Link>
-                        </Button>
-                    </div>
-
-                    <div className="mx-auto mt-12 grid max-w-3xl border-y border-border/55 sm:grid-cols-3">
-                        <FinalMetric number="01" label="Create" />
-                        <FinalMetric number="02" label="Allocate" divided />
-                        <FinalMetric number="03" label="Complete" divided />
+                    <div className="mt-8 flex flex-col justify-center gap-3 min-[400px]:flex-row min-[400px]:flex-wrap">
+                        <ActionLink to={postProjectHref}>
+                            Start a project
+                        </ActionLink>
+                        <ActionLink to={allocatHref} secondary>
+                            {allocatLabel}
+                        </ActionLink>
                     </div>
                 </div>
             </div>
@@ -1075,98 +842,47 @@ function FinalCta({
     );
 }
 
-function FinalMetric({
-    number,
-    label,
-    divided = false,
-}: {
-    number: string;
-    label: string;
-    divided?: boolean;
-}) {
-    return (
-        <div
-            className={[
-                "py-4",
-                divided
-                    ? "border-t border-border/55 sm:border-l sm:border-t-0"
-                    : "",
-            ].join(" ")}
-        >
-            <p className="text-[0.5rem] font-semibold tracking-[0.15em] text-brand-secondary-highlight dark:text-secondary">
-                {number}
-            </p>
-
-            <p className="mt-1.5 text-sm font-semibold text-foreground">
-                {label}
-            </p>
-        </div>
-    );
-}
-
 /* =========================================================
    VIDEO
 ========================================================= */
 
-function VideoCardHeader({
-    label,
-    icon: Icon,
-    tone = "primary",
+function VideoFrame({
+    url,
+    preview,
+    title,
+    compact = false,
 }: {
-    label: string;
-    icon: LucideIcon;
-    tone?: StepTone;
+    url: string;
+    preview: PreviewClip;
+    title: string;
+    compact?: boolean;
 }) {
-    return (
-        <div className="flex items-center justify-between border-b border-border/55 px-5 py-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-                <span
-                    className={[
-                        "h-1.5 w-6 rounded-full",
-                        tone === "success"
-                            ? "bg-status-complete"
-                            : "bg-brand-secondary-highlight dark:bg-secondary",
-                    ].join(" ")}
-                />
-
-                <span className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                    {label}
-                </span>
-            </div>
-
-            <Icon size={14} className="text-muted-foreground" />
-        </div>
-    );
-}
-
-function YouTubeVideo({ url, title }: { url: string; title: string }) {
-    const embedUrl = getYouTubeEmbedUrl(url);
-
-    return (
-        <div className="relative aspect-video overflow-hidden bg-brand-charcoal">
-            {embedUrl ? (
+    const sourceUrl = url.trim() || preview.url;
+    const embedUrl = getYouTubeEmbedUrl(sourceUrl);
+    if (embedUrl) {
+        return (
+            <div className="relative isolate aspect-video rounded-xl border border-border/40 bg-surface-2 dark:border-transparent after:pointer-events-none after:absolute after:-inset-px after:z-10 after:rounded-[inherit] after:content-[''] dark:after:border dark:after:border-[color-mix(in_srgb,var(--foreground)_8%,var(--background))]">
                 <iframe
                     src={embedUrl}
                     title={title}
                     loading="lazy"
-                    className="h-full w-full"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="absolute inset-0 h-full w-full rounded-[11px]"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                 />
-            ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                            <PlayIcon size={18} fill="currentColor" />
-                        </span>
-
-                        <p className="mt-4 text-[0.56rem] font-semibold uppercase tracking-[0.14em] text-white/45">
-                            Video coming soon
-                        </p>
-                    </div>
-                </div>
-            )}
-        </div>
+            </div>
+        );
+    }
+    return (
+        <AllocatrVideoPlayer
+            key={sourceUrl}
+            src={sourceUrl}
+            poster={url.trim() ? undefined : preview.poster}
+            title={title}
+            sample={!url.trim()}
+            compact={compact}
+        />
     );
 }
 
@@ -1208,7 +924,7 @@ function getYouTubeEmbedUrl(url: string) {
 }
 
 /* =========================================================
-   MOTION
+   MOTION & SHARED ELEMENTS
 ========================================================= */
 
 function Reveal({
@@ -1221,23 +937,22 @@ function Reveal({
     delay?: number;
 }) {
     const reduceMotion = useReducedMotion();
-
     return (
         <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.16 }}
-            transition={{ duration: 0.45, delay, ease: "easeOut" }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{
+                duration: reduceMotion ? 0 : 0.45,
+                delay: reduceMotion ? 0 : delay,
+                ease: "easeOut",
+            }}
             className={className}
         >
             {children}
         </motion.div>
     );
 }
-
-/* =========================================================
-   SHARED
-========================================================= */
 
 function SectionEyebrow({
     children,
@@ -1247,47 +962,31 @@ function SectionEyebrow({
     center?: boolean;
 }) {
     return (
-        <div
-            className={[
-                "flex items-center gap-2.5",
-                center ? "justify-center" : "",
-            ].join(" ")}
+        <p
+            className={`flex items-center gap-3 text-xs font-medium uppercase leading-5 tracking-[0.14em] text-muted-foreground ${center ? "justify-center" : ""}`}
         >
-            <span className="h-1.5 w-6 rounded-full bg-brand-secondary-highlight dark:bg-secondary" />
-
-            <p className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                {children}
-            </p>
-        </div>
-    );
-}
-
-function ContrastEyebrow({ children }: { children: ReactNode }) {
-    return (
-        <div className="flex items-center gap-2.5">
-            <span className="h-1.5 w-6 rounded-full bg-secondary" />
-
-            <p className="text-[0.52rem] font-semibold uppercase tracking-[0.15em] text-white/55">
-                {children}
-            </p>
-        </div>
+            <span
+                aria-hidden="true"
+                className="h-px w-6 shrink-0 bg-brand-secondary-highlight dark:bg-brand-primary"
+            />
+            {children}
+        </p>
     );
 }
 
 function SectionTitle({
     children,
+    id,
     center = false,
 }: {
     children: ReactNode;
+    id: string;
     center?: boolean;
 }) {
     return (
         <h2
-            className={[
-                "mt-4 max-w-4xl text-3xl font-semibold leading-[1.04] tracking-[-0.04em] text-foreground",
-                "sm:text-4xl lg:text-[2.75rem]",
-                center ? "mx-auto" : "",
-            ].join(" ")}
+            id={id}
+            className={`mt-5 max-w-3xl text-[clamp(2.25rem,4vw,3.6rem)] font-medium leading-[1.12] tracking-[-0.055em] ${center ? "mx-auto" : ""}`}
         >
             {children}
         </h2>
@@ -1296,34 +995,28 @@ function SectionTitle({
 
 function HeadlineAccent({ children }: { children: ReactNode }) {
     return (
-        <span className="text-brand-secondary-highlight dark:text-secondary">
+        <em className="font-normal italic text-brand-secondary-highlight [font-family:Georgia,serif] dark:text-brand-primary">
             {children}
-        </span>
+        </em>
     );
 }
 
-function HeroFact({ children }: { children: ReactNode }) {
+function ActionLink({
+    to,
+    children,
+    secondary = false,
+}: {
+    to: string;
+    children: ReactNode;
+    secondary?: boolean;
+}) {
     return (
-        <span className="inline-flex items-center gap-2 text-[0.62rem] font-medium text-muted-foreground">
-            <CheckCircle2Icon
-                size={12}
-                className="text-status-complete-foreground"
-            />
-
+        <Link
+            to={to}
+            className={`${actionBase} ${secondary ? secondaryButton : primaryButton}`}
+        >
             {children}
-        </span>
-    );
-}
-
-function DarkFact({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
-    return (
-        <div className="flex items-start gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-secondary ring-1 ring-inset ring-white/[0.08]">
-                <Icon size={14} />
-            </span>
-
-            <p className="pt-1 text-sm leading-6 text-white/70">{text}</p>
-        </div>
+        </Link>
     );
 }
 

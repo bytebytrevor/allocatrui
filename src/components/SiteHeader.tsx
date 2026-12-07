@@ -6,7 +6,6 @@ import {
     useMemo,
     useRef,
     useState,
-    type CSSProperties,
     type FormEvent,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -33,14 +32,12 @@ import {
     MenuIcon,
     XIcon,
     LogInIcon,
-    CompassIcon,
-    PawPrintIcon,
-    type LucideIcon,
 } from "lucide-react";
 import allocatrLogoLight from "@/assets/allocatr-neg-light.svg";
 import allocatrLogoDark from "@/assets/allocatr-dark-02.svg";
 import allocatrIcon from "@/assets/icon-variant-01.svg";
 import { useAuth } from "@/auth/useAuth";
+import SiteMegaMenu, { type SiteMenuLink } from "@/components/SiteMegaMenu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     DropdownMenu,
@@ -57,13 +54,7 @@ type AccountUser = {
     avatarUrl?: string | null;
     isAllocat?: boolean;
 };
-type MenuLink = {
-    title: string;
-    description: string;
-    href: string;
-    icon: LucideIcon;
-    comingSoon?: boolean;
-};
+type MenuLink = SiteMenuLink;
 type AccountMenuProps = {
     user: AccountUser;
     initials: string;
@@ -166,71 +157,38 @@ const resourceLinks: MenuLink[] = [
         icon: LockKeyholeIcon,
     },
 ];
-/* The header reads the hero canvas locally. Radix portals use the identical
-   brand-token fallback because they do not inherit page-scoped variables. */
-const LANDING_NAV_TOKENS = {
-    colorScheme: "dark",
-    "--nav-canvas":
-        "var(--landing-hero-bg, color-mix(in srgb, var(--brand-charcoal) 34%, black))",
-    "--background": "var(--nav-canvas)",
-    "--foreground": "var(--primary-foreground)",
-    "--card": "var(--nav-canvas)",
-    "--card-foreground": "var(--primary-foreground)",
-    "--popover": "var(--nav-canvas)",
-    "--popover-foreground": "var(--primary-foreground)",
-    "--surface-1": "var(--nav-canvas)",
-    "--surface-2":
-        "color-mix(in srgb, var(--nav-canvas) 92%, var(--primary-foreground))",
-    "--surface-3":
-        "color-mix(in srgb, var(--nav-canvas) 85%, var(--primary-foreground))",
-    "--muted-foreground":
-        "color-mix(in srgb, var(--primary-foreground) 72%, var(--nav-canvas))",
-    "--border":
-        "color-mix(in srgb, var(--primary-foreground) 16%, var(--nav-canvas))",
-    "--ring": "var(--brand-primary)",
-    "--menu-platform": "var(--brand-cyan)",
-    "--menu-solutions": "var(--brand-primary)",
-    "--menu-resources": "var(--brand-amber)",
-    "--secondary": "var(--brand-primary)",
-    "--secondary-foreground": "var(--brand-charcoal)",
-    "--brand-secondary-highlight": "var(--brand-primary)",
-} as CSSProperties;
+// Keep the landing header and its portalled menus on the existing dark theme.
+// Other routes continue to inherit the application's current theme.
 const HeaderThemeContext = createContext(false);
 const actionBase =
-    "inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium shadow-none transition-opacity duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-// Compact desktop actions are separate from the larger mobile touch controls.
+    "inline-flex items-center justify-center gap-2 rounded-lg border text-xs font-medium shadow-none transition-[background-color,border-color,color] duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+// Desktop controls stay compact; mobile controls retain their larger touch area.
 const desktopActionBase =
-    "inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3 text-xs font-medium shadow-none transition-[background-color,border-color,color,opacity] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    "inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 text-xs font-medium shadow-none transition-[background-color,border-color,color] duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const desktopSecondary =
-    "border-border/70 bg-surface-2/35 text-foreground/85 hover:border-border hover:bg-surface-3/55 hover:text-foreground focus-visible:ring-ring/25";
-// Set the pair directly as well as through utilities: the landing palette
-// changes the accent to lime, so inherited white foreground is unsuitable.
-const LANDING_CTA_STYLE: CSSProperties = {
-    backgroundColor: "var(--brand-primary)",
-    color: "var(--brand-charcoal)",
-    borderColor: "color-mix(in srgb, var(--brand-primary) 80%, transparent)",
-};
+    "border-transparent bg-surface-2 text-foreground hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] focus-visible:ring-ring/30";
+// Only the solid background changes on hover. Text stays fully opaque.
+const primaryAction =
+    "border-transparent bg-[var(--nav-action-bg)] text-[color:var(--nav-action-fg)]! hover:bg-[color-mix(in_srgb,var(--nav-action-bg)_90%,var(--background))] focus:bg-[color-mix(in_srgb,var(--nav-action-bg)_90%,var(--background))] data-[highlighted]:bg-[color-mix(in_srgb,var(--nav-action-bg)_90%,var(--background))] focus-visible:ring-ring/40 [&_svg]:!text-inherit";
 const landingPrimary =
-    "border-brand-primary/20 bg-brand-primary !text-[color:var(--brand-charcoal)] hover:bg-brand-primary hover:!text-[color:var(--brand-charcoal)] focus-visible:!text-[color:var(--brand-charcoal)] [&_span]:!text-inherit [&_svg]:!text-inherit hover:brightness-95 focus-visible:ring-brand-primary/60";
+    `${primaryAction} [--nav-action-bg:var(--brand-primary)] [--nav-action-fg:var(--brand-charcoal)]`;
 const autoPrimary =
-    "border-brand-secondary-highlight/15 bg-brand-secondary-highlight text-primary-foreground hover:bg-brand-secondary-highlight hover:text-primary-foreground hover:opacity-90 focus-visible:ring-brand-secondary-highlight/20 dark:border-secondary/10 dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary dark:hover:text-secondary-foreground dark:focus-visible:ring-secondary/20";
+    `${primaryAction} [--nav-action-bg:var(--brand-secondary-highlight)] [--nav-action-fg:var(--primary-foreground)] dark:[--nav-action-bg:var(--secondary)] dark:[--nav-action-fg:var(--secondary-foreground)]`;
 const ghostAction =
-    "border-transparent bg-transparent text-muted-foreground hover:text-foreground hover:opacity-80 focus-visible:ring-ring/25";
+    "border-transparent bg-transparent text-muted-foreground hover:bg-surface-3 hover:text-foreground focus-visible:ring-ring/30";
 const itemStyle =
-    "min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs text-foreground/85 transition-colors duration-150 focus:bg-surface-3/70 focus:!text-foreground data-[highlighted]:bg-surface-3/70 data-[highlighted]:!text-foreground motion-reduce:transition-none";
+    "min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs text-foreground transition-colors duration-200 ease-out focus:bg-surface-3 focus:text-foreground data-[highlighted]:bg-surface-3 motion-reduce:transition-none";
 const dropdownSurface =
-    "[--menu-platform:var(--brand-secondary-highlight)] [--menu-solutions:color-mix(in_srgb,var(--brand-primary-muted)_45%,var(--brand-charcoal))] [--menu-resources:color-mix(in_srgb,var(--brand-amber)_40%,var(--brand-charcoal))] dark:[--menu-solutions:var(--brand-primary-muted)] dark:[--menu-resources:var(--brand-amber)] z-[150] rounded-2xl border border-border/80 bg-popover text-popover-foreground shadow-[0_18px_55px_-18px_color-mix(in_srgb,var(--brand-charcoal)_35%,transparent)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 duration-150 motion-reduce:animate-none";
+    "z-[150] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-[0_18px_55px_-18px_color-mix(in_srgb,var(--brand-charcoal)_35%,transparent)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[side=bottom]:slide-in-from-top-0 data-[side=top]:slide-in-from-bottom-0 data-[side=left]:slide-in-from-right-0 data-[side=right]:slide-in-from-left-0 duration-150 motion-reduce:animate-none";
 function useNavAppearance() {
     const landing = useContext(HeaderThemeContext);
     return {
         landing,
-        portalStyle: landing ? LANDING_NAV_TOKENS : undefined,
+        portalClassName: `${landing ? "dark " : ""}[font-family:var(--font-primary,inherit)]`,
         accent: landing
             ? "text-brand-primary"
             : "text-brand-secondary-highlight dark:text-secondary",
-        iconSurface: landing
-            ? "bg-brand-primary/[0.08] text-brand-primary ring-1 ring-inset ring-brand-primary/10"
-            : "bg-brand-secondary-highlight/[0.08] text-brand-secondary-highlight ring-1 ring-inset ring-brand-secondary-highlight/10 dark:bg-secondary/[0.07] dark:text-secondary dark:ring-secondary/10",
+        menuIcon: landing ? "text-brand-primary" : "text-brand-secondary-highlight dark:text-secondary",
     };
 }
 function getInitials(name?: string) {
@@ -243,28 +201,18 @@ function getInitials(name?: string) {
               .join("")
         : "U";
 }
-type SearchLayout = "small" | "tablet" | "desktop";
-function getSearchLayout(width: number): SearchLayout {
-    return width < 640 ? "small" : width < 1024 ? "tablet" : "desktop";
-}
 export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
     const { user, logout } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
     const landing = appearance === "landing" || location.pathname === "/";
     const [isScrolled, setIsScrolled] = useState(false);
-    const [exploreOpen, setExploreOpen] = useState(false);
+    const [activeMenu, setActiveMenu] = useState("");
     const [loggingOut, setLoggingOut] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
     const searchTriggerRef = useRef<HTMLButtonElement>(null);
     const floatingSearchRef = useRef<HTMLDivElement>(null);
-    const inlineSearchRef = useRef<HTMLDivElement>(null);
-    const [searchLayout, setSearchLayout] = useState<SearchLayout>(() =>
-        typeof window === "undefined"
-            ? "small"
-            : getSearchLayout(window.innerWidth),
-    );
     const reducedMotion = useReducedMotion();
     const [query, setQuery] = useState(() =>
         location.pathname === "/discover"
@@ -291,9 +239,9 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
     useEffect(() => {
-        setExploreOpen(false);
+        setActiveMenu("");
         setMobileMenuOpen(false);
-        setMobileSearchOpen(false);
+        setSearchOpen(false);
         if (location.pathname === "/discover") {
             setQuery(new URLSearchParams(location.search).get("search") ?? "");
         }
@@ -302,10 +250,9 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
         const smallBoundary = window.matchMedia("(min-width: 640px)");
         const desktopBoundary = window.matchMedia("(min-width: 1024px)");
         function updateLayout() {
-            setSearchLayout(getSearchLayout(window.innerWidth));
-            setMobileSearchOpen(false);
+            setSearchOpen(false);
             setMobileMenuOpen(false);
-            setExploreOpen(false);
+            setActiveMenu("");
         }
         updateLayout();
         smallBoundary.addEventListener("change", updateLayout);
@@ -316,21 +263,20 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
         };
     }, []);
     useEffect(() => {
-        if (!mobileSearchOpen) return;
+        if (!searchOpen) return;
         function dismiss(event: PointerEvent) {
             const target = event.target;
             if (!(target instanceof Node)) return;
             if (
                 !floatingSearchRef.current?.contains(target) &&
-                !inlineSearchRef.current?.contains(target) &&
                 !searchTriggerRef.current?.contains(target)
             ) {
-                setMobileSearchOpen(false);
+                setSearchOpen(false);
             }
         }
         function escape(event: KeyboardEvent) {
             if (event.key !== "Escape") return;
-            setMobileSearchOpen(false);
+            setSearchOpen(false);
             searchTriggerRef.current?.focus();
         }
         function dismissOnFocus(event: FocusEvent) {
@@ -338,10 +284,9 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
             if (!(target instanceof Node)) return;
             if (
                 !floatingSearchRef.current?.contains(target) &&
-                !inlineSearchRef.current?.contains(target) &&
                 !searchTriggerRef.current?.contains(target)
             )
-                setMobileSearchOpen(false);
+                setSearchOpen(false);
         }
         document.addEventListener("focusin", dismissOnFocus);
         document.addEventListener("pointerdown", dismiss);
@@ -351,11 +296,11 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
             document.removeEventListener("pointerdown", dismiss);
             document.removeEventListener("keydown", escape);
         };
-    }, [mobileSearchOpen]);
+    }, [searchOpen]);
     const goTo = (href: string) => {
-        setExploreOpen(false);
+        setActiveMenu("");
         setMobileMenuOpen(false);
-        setMobileSearchOpen(false);
+        setSearchOpen(false);
         navigate(href);
     };
     const postProjectHref = user ? "/projects/new" : "/register";
@@ -374,7 +319,7 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
     }
     const cta = `${desktopActionBase} ${landing ? landingPrimary : autoPrimary}`;
     const container = landing
-        ? "max-w-[1440px] px-5 sm:px-8 lg:px-14 xl:px-20"
+        ? "max-w-[92rem] px-5 min-[501px]:px-8 min-[1101px]:px-14"
         : "max-w-7xl px-4 sm:px-6 md:px-8 xl:px-10";
     const accountActions = {
         initials,
@@ -390,8 +335,7 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
             {/* This component reserves its own fixed-header space on every route. */}
             <div aria-hidden="true" className="h-16 w-full" />
             <header
-                style={landing ? LANDING_NAV_TOKENS : undefined}
-                className={`fixed inset-x-0 top-0 z-[120] border-b bg-background text-foreground transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none ${isScrolled ? "border-border/65 shadow-[0_4px_20px_-12px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)]" : "border-transparent"}`}
+                className={`${landing ? "dark " : ""}[font-family:var(--font-primary,inherit)] fixed inset-x-0 top-0 z-[120] border-b bg-background text-foreground transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none ${isScrolled ? "border-border/65 shadow-[0_4px_20px_-12px_color-mix(in_srgb,var(--brand-charcoal)_30%,transparent)]" : "border-transparent"}`}
             >
                 <div
                     className={`mx-auto flex h-16 w-full items-center justify-between gap-3 lg:gap-4 ${container}`}
@@ -427,315 +371,99 @@ export default function SiteHeader({ appearance = "auto" }: SiteHeaderProps) {
                             </>
                         )}
                     </Link>
-                    <div className="hidden min-w-0 lg:mx-2 lg:block lg:max-w-[480px] lg:flex-1 xl:mx-6 xl:max-w-[520px]">
-                        <NavSearch query={query} onQueryChange={setQuery} />
-                    </div>
-                    <AnimatePresence initial={false}>
-                        {mobileSearchOpen && searchLayout === "tablet" && (
-                            <motion.div
-                                key="tablet-search"
-                                ref={inlineSearchRef}
-                                id="tablet-nav-search"
-                                className="hidden min-w-0 flex-1 sm:block lg:hidden"
-                                initial={{
-                                    opacity: 0,
-                                    y: reducedMotion ? 0 : -3,
-                                }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: reducedMotion ? 0 : -3 }}
-                                transition={{
-                                    duration: reducedMotion ? 0 : 0.16,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
+                    <SiteMegaMenu
+                        platform={platformLinks}
+                        solutions={filteredSolutionLinks}
+                        resources={resourceLinks}
+                        value={activeMenu}
+                        container={container}
+                        onValueChange={(value) => {
+                            setActiveMenu(value);
+                            if (value) setSearchOpen(false);
+                        }}
+                    />
+                    <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:gap-3">
+                        <button
+                            ref={searchTriggerRef}
+                            type="button"
+                            aria-label={searchOpen ? "Close search" : "Open search"}
+                            aria-expanded={searchOpen}
+                            aria-controls={searchOpen ? "nav-search-panel" : undefined}
+                            onClick={() => {
+                                setMobileMenuOpen(false);
+                                setActiveMenu("");
+                                setSearchOpen((value) => !value);
+                            }}
+                            className={`${actionBase} ${ghostAction} h-11 w-11 lg:h-9 lg:w-9`}
+                        >
+                            {searchOpen ? <XIcon size={19} aria-hidden="true" /> : <SearchIcon size={19} aria-hidden="true" />}
+                        </button>
+                        <span aria-hidden="true" className="hidden h-5 w-px bg-border/50 lg:block" />
+                        <div className="hidden min-w-0 items-center justify-end gap-2 lg:flex lg:shrink-0">
+                            {!user && (
+                                <Link
+                                    to="/login"
+                                    className={`${desktopActionBase} ${desktopSecondary}`}
+                                >
+                                    Sign in
+                                </Link>
+                            )}
+                            <Link
+                                to={postProjectHref}
+                                aria-label="Post a project"
+                                className={cta}
                             >
+                                <span>Post a project</span>
+                            </Link>
+                            {user && (
+                                <AccountMenu user={user} {...accountActions} />
+                            )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+                            <MobileMenu
+                                user={user}
+                                links={filteredSolutionLinks}
+                                postProjectHref={postProjectHref}
+                                open={mobileMenuOpen}
+                                onOpenChange={(open) => {
+                                    setMobileMenuOpen(open);
+                                    if (open) setSearchOpen(false);
+                                }}
+                                {...accountActions}
+                            />
+                        </div>
+                    </div>
+                </div>
+                <AnimatePresence initial={false}>
+                    {searchOpen && (
+                        <motion.div
+                            key="nav-search"
+                            ref={floatingSearchRef}
+                            id="nav-search-panel"
+                            role="region"
+                            aria-label="Search Allocats"
+                            className="absolute inset-x-0 top-full z-[140] border-y border-border/50 bg-popover text-popover-foreground shadow-[0_18px_35px_-24px_color-mix(in_srgb,var(--brand-charcoal)_40%,transparent)]"
+                            initial={{ opacity: 0, y: reducedMotion ? 0 : -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: reducedMotion ? 0 : -4 }}
+                            transition={{ duration: reducedMotion ? 0 : 0.15 }}
+                        >
+                            <div className={`mx-auto w-full py-5 sm:py-6 ${container}`}>
                                 <NavSearch
                                     query={query}
                                     onQueryChange={setQuery}
                                     autoFocus
                                     onSubmitted={() => {
-                                        setMobileSearchOpen(false);
+                                        setSearchOpen(false);
                                         searchTriggerRef.current?.focus();
                                     }}
                                 />
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                    <nav
-                        aria-label="Primary navigation"
-                        className="hidden shrink-0 lg:block"
-                    >
-                        <ExploreMenu
-                            links={filteredSolutionLinks}
-                            open={exploreOpen}
-                            onOpenChange={setExploreOpen}
-                        />
-                    </nav>
-                    <span
-                        aria-hidden="true"
-                        className="hidden h-5 w-px shrink-0 bg-border/45 lg:block"
-                    />
-                    <div className="hidden min-w-0 items-center justify-end gap-2 lg:flex lg:shrink-0">
-                        {!user && (
-                            <Link
-                                to="/login"
-                                className={`${desktopActionBase} ${desktopSecondary}`}
-                            >
-                                Sign in
-                            </Link>
-                        )}
-                        <Link
-                            to={postProjectHref}
-                            aria-label="Post a project"
-                            style={landing ? LANDING_CTA_STYLE : undefined}
-                            className={cta}
-                        >
-                            <span
-                                style={
-                                    landing ? { color: "inherit" } : undefined
-                                }
-                            >
-                                Post a project
-                            </span>
-                        </Link>
-                        {user && (
-                            <AccountMenu user={user} {...accountActions} />
-                        )}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
-                        <button
-                            ref={searchTriggerRef}
-                            type="button"
-                            aria-label={
-                                mobileSearchOpen
-                                    ? "Close search"
-                                    : "Open search"
-                            }
-                            aria-expanded={mobileSearchOpen}
-                            aria-controls={
-                                mobileSearchOpen
-                                    ? searchLayout === "tablet"
-                                        ? "tablet-nav-search"
-                                        : "mobile-nav-search"
-                                    : undefined
-                            }
-                            onClick={() => {
-                                setMobileMenuOpen(false);
-                                setMobileSearchOpen((value) => !value);
-                            }}
-                            className={`${actionBase} ${ghostAction} h-11 w-11`}
-                        >
-                            {mobileSearchOpen ? (
-                                <XIcon size={20} aria-hidden="true" />
-                            ) : (
-                                <SearchIcon size={20} aria-hidden="true" />
-                            )}
-                        </button>
-                        <MobileMenu
-                            user={user}
-                            links={filteredSolutionLinks}
-                            postProjectHref={postProjectHref}
-                            open={mobileMenuOpen}
-                            onOpenChange={(open) => {
-                                setMobileMenuOpen(open);
-                                if (open) setMobileSearchOpen(false);
-                            }}
-                            {...accountActions}
-                        />
-                    </div>
-                </div>
-                <AnimatePresence initial={false}>
-                    {mobileSearchOpen && searchLayout === "small" && (
-                        <motion.div
-                            key="mobile-search"
-                            ref={floatingSearchRef}
-                            id="mobile-nav-search"
-                            role="region"
-                            aria-label="Search Allocats"
-                            className="absolute inset-x-4 top-[76px] rounded-2xl border border-border/80 bg-popover p-4 text-popover-foreground shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--brand-charcoal)_35%,transparent)] sm:hidden"
-                            initial={{
-                                opacity: 0,
-                                y: reducedMotion ? 0 : -8,
-                                scale: reducedMotion ? 1 : 0.98,
-                            }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{
-                                opacity: 0,
-                                y: reducedMotion ? 0 : -6,
-                                scale: reducedMotion ? 1 : 0.98,
-                            }}
-                            transition={{
-                                duration: reducedMotion ? 0 : 0.2,
-                                ease: [0.22, 1, 0.36, 1],
-                            }}
-                        >
-                            <div className="mb-2 flex items-center justify-between gap-3">
-                                <p className="text-xs font-medium">
-                                    Find the right Allocat
-                                </p>
-                                <button
-                                    type="button"
-                                    aria-label="Close search"
-                                    onClick={() => {
-                                        setMobileSearchOpen(false);
-                                        searchTriggerRef.current?.focus();
-                                    }}
-                                    className={`${actionBase} ${ghostAction} h-10 w-10`}
-                                >
-                                    <XIcon size={16} aria-hidden="true" />
-                                </button>
                             </div>
-                            <NavSearch
-                                query={query}
-                                onQueryChange={setQuery}
-                                autoFocus
-                                onSubmitted={() => {
-                                    setMobileSearchOpen(false);
-                                    searchTriggerRef.current?.focus();
-                                }}
-                            />
                         </motion.div>
                     )}
                 </AnimatePresence>
             </header>
         </HeaderThemeContext.Provider>
-    );
-}
-function ExploreMenu({
-    links,
-    open,
-    onOpenChange,
-}: {
-    links: MenuLink[];
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-}) {
-    const { portalStyle, accent, iconSurface } = useNavAppearance();
-    const groups = [
-        {
-            label: "Platform",
-            caption: "From brief to delivery",
-            items: platformLinks,
-        },
-        { label: "Solutions", caption: "Find your way to work", items: links },
-        {
-            label: "Resources",
-            caption: "Guidance at every step",
-            items: resourceLinks,
-        },
-    ];
-    return (
-        <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
-            <DropdownMenuTrigger asChild>
-                <button
-                    type="button"
-                    className="group inline-flex h-8 shrink-0 items-center gap-2 rounded-md border border-transparent px-2.5 text-xs font-medium text-foreground/85 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:bg-surface-2 data-[state=open]:text-foreground motion-reduce:transition-none"
-                >
-                    <CompassIcon
-                        size={14}
-                        strokeWidth={1.7}
-                        aria-hidden="true"
-                        className={accent}
-                    />
-                    Explore
-                    <ChevronDownIcon
-                        size={12}
-                        aria-hidden="true"
-                        className="text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
-                    />
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-                aria-label="Explore Allocatr"
-                align="end"
-                sideOffset={14}
-                collisionPadding={20}
-                style={portalStyle}
-                className={`${dropdownSurface} max-h-[min(82dvh,var(--radix-dropdown-menu-content-available-height))] w-[900px] max-w-[calc(100vw-40px)] overflow-y-auto p-3 sm:p-4`}
-            >
-                <DropdownMenuItem
-                    asChild
-                    className="group rounded-xl p-0 focus:bg-surface-2"
-                >
-                    <Link
-                        to="/discover"
-                        className="flex items-center gap-4 rounded-xl border border-border/65 bg-surface-2/65 px-5 py-4 outline-none transition-opacity duration-150 hover:opacity-85 data-[highlighted]:opacity-85 motion-reduce:transition-none"
-                    >
-                        <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconSurface}`}
-                        >
-                            <UsersIcon
-                                size={21}
-                                strokeWidth={1.7}
-                                aria-hidden="true"
-                            />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-medium tracking-[-0.015em]">
-                                Discover Allocats
-                            </span>
-                            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                                Find the right skills for what needs doing.
-                            </span>
-                        </span>
-                        <ArrowRightIcon
-                            size={17}
-                            aria-hidden="true"
-                            className={`shrink-0 ${accent}`}
-                        />
-                    </Link>
-                </DropdownMenuItem>
-                <div className="my-4 grid sm:grid-cols-3 sm:divide-x sm:divide-border/60">
-                    {groups.map(({ label, caption, items }) => (
-                        <DropdownMenuGroup
-                            key={label}
-                            className="min-w-0 px-1 first:pl-0 last:pr-0 sm:px-3"
-                        >
-                            <DropdownMenuLabel className="px-3 pb-3 pt-2 font-normal">
-                                <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                                    {label}
-                                </span>
-                                <span className="mt-1.5 block text-xs font-medium text-foreground/85">
-                                    {caption}
-                                </span>
-                            </DropdownMenuLabel>
-                            {items.map((item) => (
-                                <EnterpriseMenuItem
-                                    key={item.href}
-                                    item={item}
-                                />
-                            ))}
-                        </DropdownMenuGroup>
-                    ))}
-                </div>
-                <DropdownMenuSeparator className="mx-0 mb-2 bg-border/65" />
-                <div className="flex items-center justify-between gap-4">
-                    <DropdownMenuItem
-                        asChild
-                        className="rounded-lg p-0 focus:bg-surface-2"
-                    >
-                        <Link
-                            to="/about"
-                            className="flex min-h-10 items-center gap-2 px-3 text-xs font-medium"
-                        >
-                            Why Allocatr?
-                            <ArrowRightIcon
-                                size={13}
-                                aria-hidden="true"
-                                className={accent}
-                            />
-                        </Link>
-                    </DropdownMenuItem>
-                    <span className="flex items-center gap-2 pr-3 text-[10px] text-muted-foreground">
-                        <PawPrintIcon
-                            size={12}
-                            aria-hidden="true"
-                            className={accent}
-                        />
-                        Work, properly allocated
-                    </span>
-                </div>
-            </DropdownMenuContent>
-        </DropdownMenu>
     );
 }
 function MobileMenu({
@@ -757,7 +485,7 @@ function MobileMenu({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 } & Omit<AccountMenuProps, "user">) {
-    const { portalStyle, landing } = useNavAppearance();
+    const { portalClassName, landing } = useNavAppearance();
     return (
         <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
             <DropdownMenuTrigger asChild>
@@ -777,36 +505,16 @@ function MobileMenu({
                 align="end"
                 sideOffset={12}
                 collisionPadding={16}
-                style={portalStyle}
-                className={`${dropdownSurface} w-[380px] max-w-[calc(100vw-32px)] max-h-[min(80dvh,var(--radix-dropdown-menu-content-available-height))] overscroll-contain overflow-y-auto p-3 lg:hidden`}
+                className={`${portalClassName} ${dropdownSurface} w-[380px] max-w-[calc(100vw-32px)] max-h-[min(80dvh,var(--radix-dropdown-menu-content-available-height))] overscroll-contain overflow-y-auto p-3 lg:hidden`}
             >
                 <DropdownMenuItem asChild className="rounded-lg p-0">
                     <Link
                         to={postProjectHref}
-                        style={
-                            landing
-                                ? LANDING_CTA_STYLE
-                                : {
-                                      backgroundColor: "var(--menu-cta-bg)",
-                                      color: "var(--menu-cta-text)",
-                                      borderColor:
-                                          "color-mix(in srgb, var(--menu-cta-bg) 80%, transparent)",
-                                  }
-                        }
-                        className={`${actionBase} ${landing ? landingPrimary : ""} mb-2 min-h-11 w-full hover:opacity-90 focus:opacity-90 data-[highlighted]:opacity-90 motion-reduce:transition-none ${
-                            landing
-                                ? "[--menu-cta-bg:var(--brand-primary)] [--menu-cta-text:var(--brand-charcoal)]"
-                                : "[--menu-cta-bg:var(--brand-secondary-highlight)] [--menu-cta-text:var(--primary-foreground)] dark:[--menu-cta-bg:var(--secondary)] dark:[--menu-cta-text:var(--secondary-foreground)]"
-                        }`}
+                        className={`${actionBase} ${landing ? landingPrimary : autoPrimary} mb-2 min-h-11 w-full`}
                     >
                         <BriefcaseBusinessIcon
                             size={15}
                             aria-hidden="true"
-                            style={{
-                                color: landing
-                                    ? "var(--brand-charcoal)"
-                                    : "var(--menu-cta-text)",
-                            }}
                             className="text-inherit"
                         />
                         Post a project
@@ -900,10 +608,10 @@ function MobileMenu({
                             event.preventDefault();
                             onLogout();
                         }}
-                        className="min-h-11 gap-3 rounded-lg px-3 py-3 text-xs text-muted-foreground focus:bg-destructive/[0.07] focus:text-destructive"
+                        className="min-h-11 gap-3 rounded-lg px-3 py-3 text-xs text-muted-foreground focus:bg-surface-3 focus:text-status-overdue-foreground [&_svg]:text-current"
                     >
-                        <LogOutIcon size={14} />
-                        {loggingOut ? "Signing out…" : " out"}
+                        <LogOutIcon size={14} className="text-current" />
+                        {loggingOut ? "Signing out…" : "Log out"}
                     </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
@@ -922,7 +630,7 @@ function NavSearch({
     onSubmitted?: () => void;
 }) {
     const navigate = useNavigate();
-    const { accent } = useNavAppearance();
+    const { accent, landing } = useNavAppearance();
     const inputRef = useRef<HTMLInputElement>(null);
     useEffect(() => {
         if (autoFocus) inputRef.current?.focus({ preventScroll: true });
@@ -945,13 +653,13 @@ function NavSearch({
             role="search"
             aria-label="Find Allocats"
             onSubmit={submitSearch}
-            className="flex h-11 w-full min-w-0 items-center gap-1 rounded-lg border border-border/65 bg-surface-2/50 pl-3 pr-1 transition-[border-color,box-shadow] duration-150 focus-within:border-ring/45 focus-within:ring-2 focus-within:ring-ring/10 motion-reduce:transition-none lg:h-9"
+            className="flex h-14 w-full min-w-0 items-center gap-2 rounded-lg border border-border/60 bg-surface-2 pl-4 pr-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-ring/45 focus-within:ring-2 focus-within:ring-ring/10 motion-reduce:transition-none"
         >
             <SearchIcon
-                size={15}
+                size={19}
                 strokeWidth={1.7}
                 aria-hidden="true"
-                className="shrink-0 text-muted-foreground"
+                className={`shrink-0 ${accent}`}
             />
             <input
                 ref={inputRef}
@@ -963,7 +671,7 @@ function NavSearch({
                 autoComplete="off"
                 enterKeyHint="search"
                 placeholder="Search skills or categories"
-                className="h-full min-w-0 flex-1 border-0 bg-transparent pl-1.5 pr-1 text-base text-foreground outline-none placeholder:text-muted-foreground/75 lg:text-xs [&::-webkit-search-cancel-button]:appearance-none"
+                className="h-full min-w-0 flex-1 border-0 bg-transparent pl-1 pr-1 text-base text-foreground outline-none placeholder:text-muted-foreground/75 [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
                 <button
@@ -973,7 +681,7 @@ function NavSearch({
                         onQueryChange("");
                         inputRef.current?.focus();
                     }}
-                    className={`${actionBase} ${ghostAction} h-10 w-9 shrink-0 sm:h-9 lg:h-7 lg:w-7`}
+                    className={`${actionBase} ${ghostAction} h-11 w-9 shrink-0`}
                 >
                     <XIcon size={14} aria-hidden="true" />
                 </button>
@@ -981,8 +689,9 @@ function NavSearch({
             <button
                 type="submit"
                 aria-label="Find Allocats"
-                className={`${actionBase} h-9 w-9 shrink-0 border-transparent bg-surface-3/65 lg:h-7 lg:w-7 hover:opacity-75 focus-visible:ring-ring/30 ${accent}`}
+                className={`${actionBase} ${landing ? landingPrimary : autoPrimary} h-11 min-w-11 shrink-0 px-3 sm:px-4`}
             >
+                <span className="hidden sm:inline">Search</span>
                 <ArrowRightIcon
                     size={16}
                     strokeWidth={1.8}
@@ -1000,34 +709,28 @@ function EnterpriseMenuItem({
     compact?: boolean;
 }) {
     const Icon = item.icon;
-    const itemColor = platformLinks.some((link) => link.href === item.href)
-        ? "var(--menu-platform)"
-        : solutionLinks.some((link) => link.href === item.href)
-          ? "var(--menu-solutions)"
-          : "var(--menu-resources)";
+    const { menuIcon } = useNavAppearance();
     const { pathname } = useLocation();
     const active = pathname === item.href;
     return (
         <DropdownMenuItem
             asChild
-            className="rounded-lg p-0 focus:bg-transparent"
+            className="rounded-lg p-0 focus:bg-surface-3"
         >
             <Link
                 to={item.href}
                 aria-current={active ? "page" : undefined}
-                style={{ "--menu-item-color": itemColor } as CSSProperties}
-                className={`group flex min-h-11 items-start gap-2.5 rounded-lg px-3 py-2.5 outline-none transition-colors duration-150 hover:bg-surface-3/45 data-[highlighted]:bg-surface-3/45 motion-reduce:transition-none ${active ? "bg-surface-3/65" : ""}`}
+                className={`group flex min-h-11 items-start gap-2.5 rounded-lg border-l px-3 py-2.5 outline-none transition-colors duration-200 ease-out hover:bg-surface-3 focus:bg-surface-3 data-[highlighted]:bg-surface-3 motion-reduce:transition-none ${active ? "border-l-brand-secondary-highlight/50 bg-surface-2 dark:border-l-secondary/50" : "border-l-transparent"}`}
             >
                 <span
                     aria-hidden="true"
-                    style={{
-                        color: itemColor,
-                        backgroundColor:
-                            "color-mix(in srgb, var(--menu-item-color) 7%, transparent)",
-                    }}
-                    className={`flex shrink-0 items-center justify-center rounded-lg ${compact ? "h-6 w-6" : "mt-0.5 h-8 w-8"}`}
+                    className={`flex shrink-0 items-center justify-center ${compact ? "h-6 w-6" : "mt-0.5 h-8 w-8"}`}
                 >
-                    <Icon size={compact ? 16 : 17} strokeWidth={1.7} />
+                    <Icon
+                        size={compact ? 16 : 17}
+                        strokeWidth={1.7}
+                        className={menuIcon}
+                    />
                 </span>
                 <span className="min-w-0 flex-1 self-center">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1077,7 +780,7 @@ function UserAvatar({
                 className="object-cover"
             />
             <AvatarFallback
-                className={`bg-surface-3/70 text-xs font-medium ${accent}`}
+                className={`bg-surface-3 text-xs font-medium ${accent}`}
             >
                 {user.fullName ? initials : <UserCircleIcon size={16} />}
             </AvatarFallback>
@@ -1093,14 +796,14 @@ function AccountMenu({
     onSettings,
     onLogout,
 }: AccountMenuProps) {
-    const { portalStyle } = useNavAppearance();
+    const { portalClassName } = useNavAppearance();
     return (
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
                     aria-label="Open account menu"
-                    className="group flex h-8 items-center gap-2 rounded-md border border-transparent px-2 text-foreground transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:border-border/65 data-[state=open]:bg-surface-2 motion-reduce:transition-none"
+                    className="group flex h-8 items-center gap-2 rounded-md border border-transparent px-2 text-foreground transition-colors duration-200 ease-out hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:border-border/65 data-[state=open]:bg-surface-3 motion-reduce:transition-none"
                 >
                     <UserAvatar user={user} initials={initials} />
                     <span className="hidden max-w-28 truncate text-xs font-medium xl:block">
@@ -1117,8 +820,7 @@ function AccountMenu({
                 align="end"
                 sideOffset={10}
                 collisionPadding={16}
-                style={portalStyle}
-                className={`${dropdownSurface} w-72 max-w-[calc(100vw-32px)] p-2`}
+                className={`${portalClassName} ${dropdownSurface} w-72 max-w-[calc(100vw-32px)] p-2`}
             >
                 <DropdownMenuLabel className="p-3 font-normal">
                     <div className="flex min-w-0 items-center gap-3">
@@ -1172,9 +874,9 @@ function AccountMenu({
                         event.preventDefault();
                         onLogout();
                     }}
-                    className="min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs text-muted-foreground transition-colors duration-150 focus:bg-destructive/[0.07] focus:text-destructive motion-reduce:transition-none"
+                    className="min-h-11 gap-3 rounded-lg px-3 py-2.5 text-xs text-muted-foreground transition-colors duration-200 ease-out focus:bg-surface-3 focus:text-status-overdue-foreground [&_svg]:text-current motion-reduce:transition-none"
                 >
-                    <LogOutIcon size={14} />
+                    <LogOutIcon size={14} className="text-current" />
                     {loggingOut ? "Logging out..." : "Log out"}
                 </DropdownMenuItem>
             </DropdownMenuContent>

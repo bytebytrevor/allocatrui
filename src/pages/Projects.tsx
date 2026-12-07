@@ -108,15 +108,8 @@ const SORT_OPTIONS: SortOption[] = [
 /* =========================================================
    THEME — dashboard accents and semantic status tokens
 ========================================================= */
-// Local theme tokens keep the workspace aligned with the landing page without
-// changing the selected account theme or the appearance of other routes.
-const projectsPageSurface = [
-    "min-h-screen bg-background text-foreground",
-    "dark:[--background:#101719] dark:[--foreground:#f5f6f0]",
-    "dark:[--card:#182225] dark:[--card-foreground:#f5f6f0]",
-    "dark:[--surface-1:#121b1e] dark:[--surface-2:#1b272a] dark:[--surface-3:#263337]",
-    "dark:[--border:#344044] dark:[--muted-foreground:#a1aeac]",
-].join(" ");
+// Use index.css as the shared source of light and dark theme colours.
+const projectsPageSurface = "min-h-screen bg-background text-foreground";
 const primaryActionButton = [
     "border border-transparent bg-brand-secondary-highlight text-primary-foreground",
     "hover:bg-brand-secondary-highlight hover:text-primary-foreground",
@@ -911,7 +904,7 @@ function ProjectsPage() {
                                 </motion.section>
                             </WorkspaceOverview>
                         </div>
-                        <div className="min-w-0 xl:[&>[role=region]]:h-auto xl:[&>[role=region]]:max-h-none xl:[&>[role=region]]:pt-0">
+                        <div className="min-w-0 xl:sticky xl:top-20 xl:self-start xl:[&>[role=region]]:h-auto xl:[&>[role=region]]:max-h-[calc(100dvh-6rem)] xl:[&>[role=region]]:pb-0 xl:[&>[role=region]]:pt-0">
                             <WorkspaceDiscoverySidebar
                                 excludeUserId={user?.userId}
                             />
@@ -1333,7 +1326,7 @@ function WorkspaceMetric({
             title={item.label}
             className={[
                 "group relative isolate flex min-h-[108px] min-w-0 flex-col justify-between rounded-lg px-3.5 pb-3.5 pt-6 text-left transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[120px] sm:px-4 sm:pb-4 sm:pt-7",
-                appearance.ink,
+                "text-foreground",
                 focusStyle,
                 "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             ].join(" ")}
@@ -1347,13 +1340,13 @@ function WorkspaceMetric({
             >
                 <path
                     d="M11 1H67Q72 1 75 5L84 14H189Q199 14 199 24V109Q199 119 189 119H11Q1 119 1 109V11Q1 1 11 1Z"
-                    strokeWidth={1.5}
+                    strokeWidth={1}
                     vectorEffect="non-scaling-stroke"
                     className={[
-                        appearance.surface,
+                        "fill-surface-3 dark:fill-surface-2",
                         item.active
-                            ? "stroke-[#354643] dark:stroke-[#B3BDB6]"
-                            : "stroke-transparent",
+                            ? "stroke-brand-secondary-highlight/45"
+                            : "stroke-border/60",
                     ].join(" ")}
                 />
             </svg>
@@ -1363,7 +1356,7 @@ function WorkspaceMetric({
                 </span>
                 <Icon
                     size={16}
-                    className="hidden shrink-0 sm:block"
+                    className={"hidden shrink-0 sm:block " + appearance.icon}
                     aria-hidden="true"
                 />
             </span>
@@ -1375,7 +1368,10 @@ function WorkspaceMetric({
                     {item.value === 1 ? "project" : "projects"}
                 </span>
                 {item.attention && !item.active ? (
-                    <AttentionDot className="self-center" inheritColor />
+                    <AttentionDot
+                        className={"self-center " + appearance.icon}
+                        inheritColor
+                    />
                 ) : null}
             </span>
         </button>
@@ -1876,28 +1872,15 @@ function WorkspaceError({ onRetry }: { onRetry: () => Promise<void> }) {
    HELPERS
 ========================================================= */
 function getMetricAppearance(emphasis?: SummaryItem["emphasis"]): {
-    surface: string;
-    ink: string;
+    icon: string;
 } {
     if (emphasis === "danger")
-        return {
-            surface: "fill-[#896660] dark:fill-[#674E47]",
-            ink: "text-white",
-        };
+        return { icon: "text-status-overdue-foreground" };
     if (emphasis === "warning")
-        return {
-            surface: "fill-[#B98D55] dark:fill-[#DAA050]",
-            ink: "text-white dark:text-[#172015]",
-        };
+        return { icon: "text-status-pending-foreground" };
     if (emphasis === "success")
-        return {
-            surface: "fill-[#63946B] dark:fill-[#5DBD3E]",
-            ink: "text-white dark:text-[#172015]",
-        };
-    return {
-        surface: "fill-[#3D6875] dark:fill-[#BEC238]",
-        ink: "text-white dark:text-secondary-foreground",
-    };
+        return { icon: "text-status-complete-foreground" };
+    return { icon: "text-status-active-foreground" };
 }
 function normalizeProjectStatus(status?: string | null) {
     return String(status ?? "")

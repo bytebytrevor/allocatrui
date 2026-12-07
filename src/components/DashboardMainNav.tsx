@@ -47,31 +47,28 @@ type AccountUser = {
 const focus =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35";
 
+const menuIcon = "text-muted-foreground";
 const navIconButton = [
-    "relative h-11 w-11 shrink-0 rounded-xl text-muted-foreground shadow-none lg:h-8 lg:w-8 lg:rounded-md",
-    "transition-colors duration-200 motion-reduce:transition-none",
-    "hover:bg-surface-2/80 hover:text-foreground data-[state=open]:bg-surface-2 data-[state=open]:text-foreground",
-    "dark:hover:bg-surface-3/65",
+    "relative h-11 w-11 shrink-0 rounded-lg border border-transparent bg-transparent text-muted-foreground shadow-none lg:h-8 lg:w-8",
+    "transition-[background-color,color] duration-200 ease-out motion-reduce:transition-none",
+    "hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] hover:text-foreground dark:hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] dark:hover:text-foreground",
+    "data-[state=open]:text-foreground",
     focus,
 ].join(" ");
 
 const dropdownSurface =
-    "rounded-2xl border border-border/70 bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/5";
+    "[font-family:var(--font-primary,inherit)] z-[150] rounded-xl border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-[0_18px_55px_-18px_color-mix(in_srgb,var(--brand-charcoal)_35%,transparent)] data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[side=bottom]:slide-in-from-top-0 data-[side=top]:slide-in-from-bottom-0 data-[side=left]:slide-in-from-right-0 data-[side=right]:slide-in-from-left-0 duration-150 motion-reduce:animate-none";
 
 const dropdownItem = [
-    "flex min-h-11 gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground/80",
-    "transition-colors motion-reduce:transition-none",
-    "focus:bg-surface-3/60 focus:text-foreground data-[highlighted]:bg-surface-3/60 data-[highlighted]:text-foreground",
-    "dark:focus:bg-surface-3/70 dark:data-[highlighted]:bg-surface-3/70",
-    "[&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+    "flex min-h-11 cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground",
+    "transition-colors duration-200 ease-out motion-reduce:transition-none",
+    "hover:bg-surface-3 focus:bg-surface-3 focus:text-foreground data-[highlighted]:bg-surface-3 data-[highlighted]:text-foreground",
+    "[&_svg]:shrink-0",
 ].join(" ");
 
 const destructiveDropdownItem = [
     dropdownItem,
-    "focus:bg-destructive/[0.07] focus:text-destructive",
-    "data-[highlighted]:bg-destructive/[0.07] data-[highlighted]:text-destructive",
-    "focus:[&_svg]:text-destructive data-[highlighted]:[&_svg]:text-destructive",
-    "dark:focus:bg-destructive/[0.12] dark:data-[highlighted]:bg-destructive/[0.12]",
+    "text-muted-foreground hover:text-status-overdue-foreground focus:text-status-overdue-foreground data-[highlighted]:text-status-overdue-foreground",
 ].join(" ");
 
 function getInitials(name?: string | null) {
@@ -181,7 +178,7 @@ export default function DashboardMainNav({ children }: Props) {
         <>
             <nav
                 aria-label="Workspace navigation"
-                className="flex h-16 min-w-0 items-center justify-between gap-3 bg-background sm:gap-4"
+                className="[font-family:var(--font-primary,inherit)] flex h-16 min-w-0 items-center justify-between gap-3 bg-background sm:gap-4"
             >
                 <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                     <Link
@@ -233,7 +230,7 @@ export default function DashboardMainNav({ children }: Props) {
                             <MoonIcon size={16} aria-hidden="true" />
                         )}
                     </NavIconButton>
-                    <NotificationBell />
+                    <NotificationBell appearance="workspace" />
                     <QuickActionsMenu
                         onNewProject={() => navigate("/projects/new")}
                         onDiscover={() => navigate("/discover")}
@@ -332,18 +329,30 @@ function QuickActionsMenu({
                     onSelect={onNewProject}
                     className={dropdownItem}
                 >
-                    <FolderPlusIcon size={16} aria-hidden="true" />
+                    <FolderPlusIcon
+                        size={16}
+                        aria-hidden="true"
+                        className={menuIcon}
+                    />
                     New project
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     onSelect={onDiscover}
                     className={dropdownItem}
                 >
-                    <UsersIcon size={16} aria-hidden="true" />
+                    <UsersIcon
+                        size={16}
+                        aria-hidden="true"
+                        className={menuIcon}
+                    />
                     Discover Allocats
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={onHelp} className={dropdownItem}>
-                    <CircleHelpIcon size={16} aria-hidden="true" />
+                    <CircleHelpIcon
+                        size={16}
+                        aria-hidden="true"
+                        className={menuIcon}
+                    />
                     Help &amp; support
                 </DropdownMenuItem>
             </DropdownMenuContent>
@@ -375,7 +384,7 @@ function AccountMenu({
                     type="button"
                     aria-label="Open account menu"
                     className={
-                        "group ml-0.5 flex h-11 min-w-0 items-center gap-2.5 rounded-xl border border-transparent px-1.5 text-foreground transition-colors hover:border-border/55 hover:bg-surface-2/60 data-[state=open]:border-border/65 data-[state=open]:bg-surface-2/70 dark:hover:bg-surface-3/65 motion-reduce:transition-none lg:h-8 lg:gap-2 lg:rounded-md lg:px-2 " +
+                        "group ml-0.5 flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-1.5 text-foreground transition-[background-color,color] duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] motion-reduce:transition-none lg:h-8 lg:gap-2 lg:px-2 " +
                         focus
                     }
                 >
@@ -400,11 +409,11 @@ function AccountMenu({
                     "w-64 max-w-[calc(100vw_-_1.5rem)] " + dropdownSurface
                 }
             >
-                <DropdownMenuLabel className="rounded-xl bg-surface-2/40 p-3 font-normal">
+                <DropdownMenuLabel className="rounded-lg bg-surface-2 p-3 font-normal">
                     <span className="flex min-w-0 items-center gap-3">
                         <AccountAvatar user={user} initials={initials} large />
                         <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold">
+                            <span className="block truncate text-sm font-medium">
                                 {user.fullName || "Your account"}
                             </span>
                             {user.email && (
@@ -426,14 +435,22 @@ function AccountMenu({
                         onSelect={onProfile}
                         className={dropdownItem}
                     >
-                        <User2Icon size={16} aria-hidden="true" />
+                        <User2Icon
+                            size={16}
+                            aria-hidden="true"
+                            className={menuIcon}
+                        />
                         {user.isAllocat ? "Allocat profile" : "Profile"}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         onSelect={onSettings}
                         className={dropdownItem}
                     >
-                        <SettingsIcon size={16} aria-hidden="true" />
+                        <SettingsIcon
+                            size={16}
+                            aria-hidden="true"
+                            className={menuIcon}
+                        />
                         Settings
                     </DropdownMenuItem>
                     {!user.isAllocat && (
@@ -444,7 +461,7 @@ function AccountMenu({
                             <BadgeCheckIcon
                                 size={16}
                                 aria-hidden="true"
-                                className="text-brand-secondary-highlight dark:text-secondary"
+                                className={menuIcon}
                             />
                             Become an Allocat
                         </DropdownMenuItem>
@@ -459,7 +476,11 @@ function AccountMenu({
                     }}
                     className={destructiveDropdownItem}
                 >
-                    <LogOutIcon size={16} aria-hidden="true" />
+                    <LogOutIcon
+                        size={16}
+                        aria-hidden="true"
+                        className="text-current"
+                    />
                     {loggingOut ? "Signing out..." : "Sign out"}
                 </DropdownMenuItem>
             </DropdownMenuContent>
@@ -480,7 +501,7 @@ function AccountAvatar({
         <Avatar
             className={
                 (large ? "h-10 w-10" : "h-8 w-8 lg:h-6 lg:w-6") +
-                " shrink-0 border border-border/60 ring-2 ring-background"
+                " shrink-0 border border-border/60"
             }
         >
             <AvatarImage
@@ -492,7 +513,7 @@ function AccountAvatar({
                 }
                 className="object-cover"
             />
-            <AvatarFallback className="bg-surface-3/75 text-xs font-semibold text-brand-secondary-highlight dark:bg-surface-2 dark:text-secondary">
+            <AvatarFallback className="bg-surface-3 text-xs font-medium text-brand-secondary-highlight dark:text-secondary">
                 {user.fullName ? (
                     initials
                 ) : (

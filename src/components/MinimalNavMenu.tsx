@@ -28,14 +28,23 @@ import {
 import { Button } from "@/components/ui/button";
 const focus =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35";
+const menuIcon = "text-muted-foreground";
 const accountItem =
-    "flex min-h-11 gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground/80 transition-colors focus:bg-surface-3/60 focus:text-foreground data-[highlighted]:bg-surface-3/60 data-[highlighted]:text-foreground dark:focus:bg-surface-3/70 dark:data-[highlighted]:bg-surface-3/70 motion-reduce:transition-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+    "flex min-h-11 cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground transition-colors duration-200 ease-out hover:bg-surface-3 focus:bg-surface-3 focus:text-foreground data-[highlighted]:bg-surface-3 data-[highlighted]:text-foreground motion-reduce:transition-none [&_svg]:shrink-0";
 const quietAction = [
-    "h-11 rounded-xl px-3 lg:h-8 lg:rounded-md text-xs font-medium text-muted-foreground shadow-none",
-    "transition-colors hover:bg-surface-2/80 hover:text-foreground",
-    "dark:hover:bg-surface-3/65 motion-reduce:transition-none",
+    "h-11 rounded-lg border border-transparent bg-transparent px-3 text-xs font-medium text-muted-foreground shadow-none lg:h-8",
+    "transition-[background-color,color] duration-200 ease-out",
+    "hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] hover:text-foreground dark:hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] dark:hover:text-foreground motion-reduce:transition-none",
     focus,
 ].join(" ");
+const signInAction = [
+    "ml-1 h-11 rounded-lg border border-transparent bg-[var(--nav-action-bg)] px-4 text-xs font-medium text-[color:var(--nav-action-fg)]! shadow-none lg:h-8 lg:px-3",
+    "[--nav-action-bg:var(--brand-secondary-highlight)] [--nav-action-fg:var(--primary-foreground)] dark:[--nav-action-bg:var(--secondary)] dark:[--nav-action-fg:var(--secondary-foreground)]",
+    "transition-[background-color,color] duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--nav-action-bg)_90%,var(--background))] dark:hover:bg-[color-mix(in_srgb,var(--nav-action-bg)_90%,var(--background))] motion-reduce:transition-none",
+    focus,
+].join(" ");
+const dropdownSurface =
+    "[font-family:var(--font-primary,inherit)] z-[150] w-64 max-w-[calc(100vw_-_1.5rem)] rounded-xl border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-[0_18px_55px_-18px_color-mix(in_srgb,var(--brand-charcoal)_35%,transparent)] data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[side=bottom]:slide-in-from-top-0 data-[side=top]:slide-in-from-bottom-0 data-[side=left]:slide-in-from-right-0 data-[side=right]:slide-in-from-left-0 duration-150 motion-reduce:animate-none";
 
 function getPageLabel(pathname: string): string {
     const path = pathname.replace(/\/+$/, "") || "/";
@@ -101,7 +110,7 @@ export default function MinimalNavMenu() {
         .join("");
     const accountAvatar = (compact = false) => (
         <Avatar
-            className={`${compact ? "h-8 w-8 lg:h-6 lg:w-6" : "h-8 w-8"} shrink-0 border border-border/60 ring-2 ring-background`}
+            className={`${compact ? "h-8 w-8 lg:h-6 lg:w-6" : "h-8 w-8"} shrink-0 border border-border/60`}
         >
             <AvatarImage
                 src={user?.avatarUrl || undefined}
@@ -112,7 +121,7 @@ export default function MinimalNavMenu() {
                 }
                 className="object-cover"
             />
-            <AvatarFallback className="bg-surface-3/75 text-xs font-semibold text-brand-secondary-highlight dark:bg-surface-2 dark:text-secondary">
+            <AvatarFallback className="bg-surface-3 text-xs font-medium text-brand-secondary-highlight dark:text-secondary">
                 {initials || <UserCircleIcon size={16} aria-hidden="true" />}
             </AvatarFallback>
         </Avatar>
@@ -120,7 +129,7 @@ export default function MinimalNavMenu() {
     return (
         <nav
             aria-label="Public navigation"
-            className="flex h-16 min-w-0 items-center justify-between gap-3 bg-background"
+            className="[font-family:var(--font-primary,inherit)] flex h-16 min-w-0 items-center justify-between gap-3 bg-background"
         >
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                 <Link
@@ -153,10 +162,18 @@ export default function MinimalNavMenu() {
             </div>
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 {signedIn && (
-                    <Button asChild variant="ghost" className={quietAction}>
-                        <Link to="/projects">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className={quietAction + " w-11 px-0 sm:w-auto sm:px-3"}
+                    >
+                        <Link
+                            to="/projects"
+                            aria-label="Projects"
+                            title="Projects"
+                        >
                             <FolderOpenIcon size={16} aria-hidden="true" />
-                            <span>Projects</span>
+                            <span className="hidden sm:inline">Projects</span>
                         </Link>
                     </Button>
                 )}
@@ -169,10 +186,7 @@ export default function MinimalNavMenu() {
                             current === "dark" ? "light" : "dark",
                         )
                     }
-                    className={
-                        "h-11 w-11 rounded-xl lg:h-8 lg:w-8 lg:rounded-md text-muted-foreground shadow-none transition-colors hover:bg-surface-2/80 hover:text-foreground motion-reduce:transition-none " +
-                        focus
-                    }
+                    className={quietAction + " w-11 px-0 lg:w-8"}
                     aria-label={
                         theme === "dark"
                             ? "Switch to light mode"
@@ -190,7 +204,7 @@ export default function MinimalNavMenu() {
                         <MoonIcon size={16} aria-hidden="true" />
                     )}
                 </Button>
-                {signedIn && <NotificationBell />}
+                {signedIn && <NotificationBell appearance="workspace" />}
                 {signedIn && user && (
                     <>
                         <span className="mx-1 hidden h-5 w-px bg-border/70 sm:block" />
@@ -200,7 +214,7 @@ export default function MinimalNavMenu() {
                                     type="button"
                                     aria-label="Open account menu"
                                     className={
-                                        "group ml-0.5 flex h-11 min-w-0 items-center gap-2.5 rounded-xl border border-transparent px-1.5 text-foreground transition-colors hover:border-border/55 hover:bg-surface-2/60 data-[state=open]:border-border/65 data-[state=open]:bg-surface-2/70 dark:hover:bg-surface-3/65 motion-reduce:transition-none lg:h-8 lg:gap-2 lg:rounded-md lg:px-2 " +
+                                        "group ml-0.5 flex h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-1.5 text-foreground transition-[background-color,color] duration-200 ease-out hover:bg-[color-mix(in_srgb,var(--surface-2)_92%,var(--foreground))] motion-reduce:transition-none lg:h-8 lg:gap-2 lg:px-2 " +
                                         focus
                                     }
                                 >
@@ -221,13 +235,13 @@ export default function MinimalNavMenu() {
                                 align="end"
                                 sideOffset={8}
                                 collisionPadding={12}
-                                className="w-64 max-w-[calc(100vw_-_1.5rem)] rounded-2xl border border-border/70 bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/5"
+                                className={dropdownSurface}
                             >
-                                <DropdownMenuLabel className="rounded-xl bg-surface-2/40 p-3 font-normal">
+                                <DropdownMenuLabel className="rounded-lg bg-surface-2 p-3 font-normal">
                                     <div className="flex min-w-0 items-center gap-3">
                                         {accountAvatar()}
                                         <div className="min-w-0">
-                                            <p className="truncate text-sm font-semibold">
+                                            <p className="truncate text-sm font-medium">
                                                 {user.fullName ||
                                                     "Your account"}
                                             </p>
@@ -255,7 +269,11 @@ export default function MinimalNavMenu() {
                                     }
                                     className={accountItem}
                                 >
-                                    <User2Icon size={16} aria-hidden="true" />
+                                    <User2Icon
+                                        size={16}
+                                        aria-hidden="true"
+                                        className={menuIcon}
+                                    />
                                     {user.isAllocat
                                         ? "Allocat profile"
                                         : "Profile"}
@@ -267,6 +285,7 @@ export default function MinimalNavMenu() {
                                     <SettingsIcon
                                         size={16}
                                         aria-hidden="true"
+                                        className={menuIcon}
                                     />
                                     Settings
                                 </DropdownMenuItem>
@@ -279,10 +298,14 @@ export default function MinimalNavMenu() {
                                     }}
                                     className={
                                         accountItem +
-                                        " focus:bg-destructive/[0.07] focus:text-destructive data-[highlighted]:bg-destructive/[0.07] data-[highlighted]:text-destructive dark:focus:bg-destructive/[0.12] dark:data-[highlighted]:bg-destructive/[0.12] focus:[&_svg]:text-destructive data-[highlighted]:[&_svg]:text-destructive"
+                                        " text-muted-foreground hover:text-status-overdue-foreground focus:text-status-overdue-foreground data-[highlighted]:text-status-overdue-foreground"
                                     }
                                 >
-                                    <LogOutIcon size={16} aria-hidden="true" />
+                                    <LogOutIcon
+                                        size={16}
+                                        aria-hidden="true"
+                                        className="text-current"
+                                    />
                                     {loggingOut ? "Signing out..." : "Sign out"}
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -290,14 +313,7 @@ export default function MinimalNavMenu() {
                     </>
                 )}
                 {!signedIn && (
-                    <Button
-                        asChild
-                        variant="outline"
-                        className={
-                            "ml-1 h-11 rounded-xl border-border/65 bg-card px-4 lg:h-8 lg:rounded-md lg:px-3 text-xs font-medium text-foreground/85 shadow-none hover:border-border hover:bg-surface-2/60 hover:text-foreground motion-reduce:transition-none " +
-                            focus
-                        }
-                    >
+                    <Button asChild variant="default" className={signInAction}>
                         <Link to="/login">
                             Sign in
                             <ArrowUpRightIcon size={13} aria-hidden="true" />
